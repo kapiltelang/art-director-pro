@@ -1,3 +1,4 @@
+import { withImages } from '../thumbs/images';
 import type { Option } from '../types';
 import { svg, BONE, INK, defs, lin, rad, blur, turb, circle, rect, line, path, poly, dots, strokes, rng, r1 } from '../thumbs/svg';
 
@@ -13,7 +14,7 @@ const a = (id: string, name: string, meta: string, phrase: string, inner: string
   thumb: svg(`ar${id}`, inner, bg),
 });
 
-export const ARTISTS: Option[] = [
+export const ARTISTS: Option[] = withImages('artist', [
   a('monet', 'Claude Monet', 'Impressionist · 1840–1926', 'soft shimmering dabs of light-filled colour',
     rect(0, 0, 100, 100, '#7fa7b8') + strokes('mon', 200, ['#b8d4c8', '#e8c6d8', '#9cc0d8', '#f2e2b8', '#6f9a8a'], 6, 2.6, () => 0.05, [0, 0, 100, 100], 0.8) + [[30, 62], [62, 74], [74, 52]].map(([x, y]) => `<ellipse cx="${x}" cy="${y}" rx="9" ry="3.5" fill="#4f8a5a"/>` + circle(x + 2, y - 1, 2, '#f2a6c0')).join('')),
   a('vangogh', 'Vincent van Gogh', 'Post-Impressionist · 1853–1890', 'swirling, rhythmic impasto strokes and vibrant complementary colour',
@@ -80,6 +81,6 @@ export const ARTISTS: Option[] = [
     defs(rad('bl', ['#fff2b0', '#e8a24a', '#5a2a5a', '#1a0e2a'], 0.5, 0.45, 0.6)) + rect(0, 0, 100, 100, 'url(#bl)') + Array.from({ length: 18 }, (_, i) => { const an = (i / 18) * Math.PI * 2; return line(50, 45, 50 + Math.cos(an) * 60, 45 + Math.sin(an) * 60, 'rgba(255,240,180,0.35)', 1.2); }).join('') + circle(50, 32, 6, '#f6e2c4') + path('M50 38 L50 66 M50 44 L28 30 M50 44 L72 30 M50 66 L40 90 M50 66 L60 90', 'none', '#f6e2c4', 3)),
   a('bosch', 'Hieronymus Bosch', 'Early Netherlandish · c. 1450–1516', 'teeming fantastical panoramas of strange hybrid creatures and moral allegory',
     rect(0, 0, 100, 40, '#9ab8b0') + rect(0, 40, 100, 60, '#6a8a4a') + circle(50, 30, 12, '#e8a0b8') + rect(46, 30, 8, 30, '#d9cfb8') + dots('bos', 40, ['#e8e2cf', '#c0392b', '#2a2a2a', '#e8a0b8'], 1, 2.4, [0, 50, 100, 50]) + `<ellipse cx="24" cy="64" rx="10" ry="6" fill="#3a6aa8"/>` + `<ellipse cx="78" cy="76" rx="8" ry="10" fill="#c87a3a"/>`),
-];
+]);
 
 export const ARTIST_INDEX: Record<string, Option> = Object.fromEntries(ARTISTS.map((x) => [x.id, x]));

@@ -1,3 +1,4 @@
+import { withImages } from '../thumbs/images';
 import type { Option } from '../types';
 import { svg, GOLD, BONE, INK, defs, lin, rad, blur, turb, circle, rect, line, path, poly, text, dots, strokes, rng, r1 } from '../thumbs/svg';
 
@@ -271,6 +272,8 @@ export const AD_CATEGORIES: ADCategory[] = [
   { id: 'finish', label: 'Finish', blurb: 'Final surface treatment', group: 'surface', single: true, options: finish },
   { id: 'constraints', label: 'Constraints', blurb: 'Hard rules for the render', group: 'constraint', options: constraints },
 ];
+
+for (const c of AD_CATEGORIES) withImages('ad', c.options);
 
 export const AD_OPTION_INDEX: Record<string, { cat: ADCategory; opt: Option }> = Object.fromEntries(
   AD_CATEGORIES.flatMap((cat) => cat.options.map((opt) => [opt.id, { cat, opt }])),

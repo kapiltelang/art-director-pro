@@ -5,8 +5,28 @@ import { REGIONS } from '../data/regions';
 import { applySuggestion } from '../lib/suggest';
 import { copyText, shareText } from '../lib/io';
 
-export function Thumb({ svg, className = '', alt }: { svg: string; className?: string; alt?: string }) {
-  return <div className={`thumb ${className}`} role={alt ? 'img' : undefined} aria-label={alt} title={alt} dangerouslySetInnerHTML={{ __html: svg }} />;
+export function Thumb({ svg, className = '', alt, img }: { svg: string; className?: string; alt?: string; img?: string }) {
+  const [state, setState] = useState<'loading' | 'loaded' | 'error'>('loading');
+  return (
+    <div className={`thumb ${className}${img && state === 'loaded' ? ' has-img' : ''}`} role={alt ? 'img' : undefined} aria-label={alt} title={alt}>
+      <div className="thumb-svg" aria-hidden dangerouslySetInnerHTML={{ __html: svg }} />
+      {img && state !== 'error' && (
+        <img
+          className={`thumb-img${state === 'loaded' ? ' loaded' : ''}`}
+          src={img}
+          alt=""
+          aria-hidden
+          loading="lazy"
+          decoding="async"
+          width={256}
+          height={256}
+          draggable={false}
+          onLoad={() => setState('loaded')}
+          onError={() => setState('error')}
+        />
+      )}
+    </div>
+  );
 }
 
 export function altFor(o: Option): string {
@@ -39,7 +59,7 @@ export function Card({
       data-option-id={option.id}
       onClick={onToggle}
     >
-      <Thumb svg={option.thumb} alt={altFor(option)} />
+      <Thumb svg={option.thumb} img={option.img} alt={altFor(option)} />
       <span className="card-label">{option.label}</span>
       {option.care && <span className="care" title={option.care} aria-label="Culturally sensitive tradition: handled respectfully">❖</span>}
       {option.hint && <span className="card-hint">{option.hint}</span>}

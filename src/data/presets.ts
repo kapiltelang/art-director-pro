@@ -1,3 +1,4 @@
+import { withImages } from '../thumbs/images';
 import type { StudioState } from '../types';
 
 export interface PresetPatch {
@@ -22,6 +23,8 @@ export interface Preset {
   region?: string;
   blurb: string;
   patch: PresetPatch;
+  /** AI sample thumbnail (hosted build only). */
+  img?: string;
 }
 
 const q = (id: string, label: string, emoji: string, blurb: string, patch: PresetPatch): Preset => ({ id, label, emoji, blurb, kind: 'quick', patch });
@@ -59,7 +62,7 @@ export const FESTIVAL_PRESETS: Preset[] = [
   f('rangoli', 'Rangoli art', '🌼', 'southasia', 'Overhead floor-art in coloured powders', { subject: { main: 'An intricate rangoli of petals and coloured powder', setting: 'seen from directly above on a stone floor' }, styles: ['style.madhubani'], colours: ['pal.holi'], motifs: ['motif.rangoli', 'motif.lotus'], moods: ['festive'], ad: { perspective: ['persp.overhead'], composition: ['comp.radial'] } }),
 ];
 
-export const ALL_PRESETS = [...QUICK_PRESETS, ...FESTIVAL_PRESETS];
+export const ALL_PRESETS = withImages('preset', [...QUICK_PRESETS, ...FESTIVAL_PRESETS]);
 
 /** Apply a preset onto a fresh scene, keeping engine and engine settings. */
 export function applyPreset(d: StudioState, p: Preset) {

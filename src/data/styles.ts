@@ -1,3 +1,4 @@
+import { withImages } from '../thumbs/images';
 import type { Option } from '../types';
 import { WORLD_STYLES } from './worldStyles';
 import { CARE_NOTE } from './regions';
@@ -118,6 +119,6 @@ for (const st of BASE_STYLES) {
   if (k === 'byzantine') st.care = CARE_NOTE;
 }
 
-export const STYLES: Option[] = [...BASE_STYLES, ...WORLD_STYLES];
+export const STYLES: Option[] = withImages('style', [...BASE_STYLES, ...WORLD_STYLES]);
 
 export const STYLE_INDEX: Record<string, Option> = Object.fromEntries(STYLES.map((x) => [x.id, x]));

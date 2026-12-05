@@ -24,7 +24,7 @@ export async function finalPrompt(page: Page) {
 
 /** Visual content of every card thumbnail on the page with the per-thumbnail id namespace removed. */
 export async function thumbSignatures(page: Page, testid = 'card') {
-  return page.$$eval(`[data-testid="${testid}"] .thumb`, (els) =>
+  return page.$$eval(`[data-testid="${testid}"] .thumb-svg`, (els) =>
     els.map((e) => e.innerHTML.replace(/data-k="[^"]*"/, '').replace(/(id="|url\(#|href="#)[a-z0-9]+-/gi, '$1')),
   );
 }

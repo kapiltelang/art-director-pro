@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useStudio, toggleIn } from '../store';
-import { Section, Chip, SuggestionList, RegionFilter } from '../components/ui';
+import { Section, Chip, SuggestionList, RegionFilter, Thumb } from '../components/ui';
 import { QUICK_PRESETS, FESTIVAL_PRESETS, applyPreset, type Preset } from '../data/presets';
 import { MOTIFS } from '../data/motifs';
 import { REGION_INDEX } from '../data/regions';
@@ -68,8 +68,8 @@ export function SubjectTab() {
       <Section title={t('presets')} sub="One tap sets up a whole look. Your current work is saved to History first." id="presets">
         <div className="preset-grid">
           {QUICK_PRESETS.map((p) => (
-            <button key={p.id} type="button" className="preset" onClick={() => usePreset(p)} data-testid={`preset-${p.id}`}>
-              <span className="preset-emoji" aria-hidden>{p.emoji}</span>
+            <button key={p.id} type="button" className={`preset${p.img ? ' with-img' : ''}`} onClick={() => usePreset(p)} data-testid={`preset-${p.id}`}>
+              {p.img ? <Thumb svg={`<span class="thumb-emoji">${p.emoji}</span>`} img={p.img} /> : <span className="preset-emoji" aria-hidden>{p.emoji}</span>}
               <strong>{p.label}</strong>
               <span className="muted small">{p.blurb}</span>
             </button>
@@ -80,8 +80,8 @@ export function SubjectTab() {
       <Section title={t('festivals')} sub="Celebrations from many cultures, listed alphabetically" id="festivals">
         <div className="preset-grid">
           {FESTIVAL_PRESETS.map((p) => (
-            <button key={p.id} type="button" className="preset" onClick={() => usePreset(p)} data-testid={`festival-${p.id}`}>
-              <span className="preset-emoji" aria-hidden>{p.emoji}</span>
+            <button key={p.id} type="button" className={`preset${p.img ? ' with-img' : ''}`} onClick={() => usePreset(p)} data-testid={`festival-${p.id}`}>
+              {p.img ? <Thumb svg={`<span class="thumb-emoji">${p.emoji}</span>`} img={p.img} /> : <span className="preset-emoji" aria-hidden>{p.emoji}</span>}
               <strong>{p.label}</strong>
               <span className="muted small">{p.blurb}{p.region && REGION_INDEX[p.region] && p.region !== 'contemporary' ? ` · ${REGION_INDEX[p.region].label}` : ''}</span>
             </button>

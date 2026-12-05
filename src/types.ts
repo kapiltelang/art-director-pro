@@ -16,6 +16,8 @@ export interface Option {
   care?: string;
   /** Alt text for the thumbnail (UI only). */
   alt?: string;
+  /** AI sample thumbnail (hosted build only); the SVG stays as placeholder and fallback. */
+  img?: string;
 }
 
 export type Engine = 'universal' | 'midjourney' | 'chatgpt' | 'grok' | 'flux';

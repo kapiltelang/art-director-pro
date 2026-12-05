@@ -1,3 +1,4 @@
+import { withImages } from '../thumbs/images';
 import type { Option } from '../types';
 import { svg, BONE, INK, defs, lin, rad, blur, turb, circle, rect, line, path, poly, dots, strokes, rng, r1 } from '../thumbs/svg';
 
@@ -14,7 +15,7 @@ const m = (id: string, label: string, group: string, phrase: string, inner: stri
 const paperNoise = (id: string, r: number, g: number, b: number, freq = 0.05, a = 0.5) =>
   turb(id, freq, 4, 'fractalNoise', `<feColorMatrix values="0 0 0 0 ${r}  0 0 0 0 ${g}  0 0 0 0 ${b}  0 0 0 ${a} 0"/>`);
 
-export const MATERIALS: Option[] = [
+export const MATERIALS: Option[] = withImages('material', [
   // Paint
   m('oil', 'Oil Paint', 'Paint', 'rich, buttery oil paint with luminous glazes',
     rect(0, 0, 100, 100, '#2a3a4a') + strokes('oil', 60, ['#c8553d', '#e8a24a', '#f2e2b8', '#3a6a8a', '#8a2a2a'], 22, 8, (x, y) => Math.sin(y / 18) * 0.8, [0, 0, 100, 100], 0.95) + strokes('oilh', 40, ['rgba(255,255,255,0.35)'], 14, 1.2, (x, y) => Math.sin(y / 18) * 0.8)),
@@ -125,7 +126,7 @@ export const MATERIALS: Option[] = [
     rect(0, 0, 100, 100, '#efe2c4') + rect(12, 12, 34, 34, '#1d3f8c') + rect(16, 16, 26, 26, 'none', 'stroke="#d4a537" stroke-width="2"') + circle(29, 29, 7, '#c8302e') + Array.from({ length: 8 }, (_, i) => line(52, 18 + i * 5, 88, 18 + i * 5, '#3a2a1a', 1)).join('') + Array.from({ length: 6 }, (_, i) => line(12, 56 + i * 6, 88, 56 + i * 6, '#3a2a1a', 1)).join(''), '#efe2c4', 'nordic'),
   m('thangkacotton', 'Mineral Paint on Cotton', 'Heritage', 'mineral pigments on primed cotton, burnished smooth, with fine gold line',
     rect(0, 0, 100, 100, '#7a1f1a') + rect(14, 8, 72, 84, '#e9e0cc') + [[34, 40, '#1e5a6a'], [60, 52, '#2a7a5a'], [44, 70, '#a3201c']].map(([x, y, c]) => circle(x as number, y as number, 12, c as string, 'opacity="0.85"')).join('') + path('M20 30 Q50 18 80 30', 'none', '#d4a537', 1.2), '#7a1f1a', 'himalaya'),
-];
+]);
 
 export const MATERIAL_INDEX: Record<string, Option> = Object.fromEntries(MATERIALS.map((x) => [x.id, x]));
 export const MATERIAL_GROUPS = Array.from(new Set(MATERIALS.map((x) => x.hint as string)));

@@ -181,7 +181,7 @@ test.describe('v9.1: Analyse Image is hidden', () => {
     await fresh(page);
     await expect(page.getByTestId('tab-analyse')).toHaveCount(0);
     await expect(page.getByTestId('panel-analyse')).toHaveCount(0);
-    expect(await page.locator('.brand p').textContent()).toMatch(/v9\.2/);
+    expect(await page.locator('.brand p').textContent()).toMatch(/v9\.3/);
     await tab(page, 'styles');
     await tab(page, 'final');
     await tab(page, 'motion');
