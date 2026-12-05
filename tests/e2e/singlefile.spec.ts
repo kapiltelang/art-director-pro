@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { FEATURES } from '../../src/features';
 import { existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -25,6 +26,7 @@ test('single-file HTML works offline from file:// with zero network requests', a
 });
 
 test('single-file HTML: deep analysis loads transformers.js from the CDN on tap (online)', async ({ page }) => {
+  test.skip(!FEATURES.imageAnalysis, 'Analyse Image is hidden (FEATURES.imageAnalysis)');
   test.skip(!existsSync(file) || !!process.env.SKIP_MODEL, 'needs dist-single and network');
   test.setTimeout(300_000);
   const errors: string[] = [];

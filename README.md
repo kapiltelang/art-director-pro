@@ -1,35 +1,30 @@
-# ART DIRECTOR PRO · v9.0
+# ART DIRECTOR PRO · v9.1
 
-ART DIRECTOR PRO is a free, mobile-first **AI art prompt studio**. It writes prompts; it does not make images or video itself. You pick visual options across 12 tabs that share one state, and the app turns them into one clean prompt for **Universal**, **Midjourney**, **ChatGPT Image**, **Grok Imagine** or **Flux 2**. It also writes video prompts for eight video engines and captions for Instagram and X.
+ART DIRECTOR PRO is a free, mobile-first **AI art prompt studio**. It writes prompts; it does not make images or video itself. You pick visual options across 11 tabs that share one state, and the app turns them into one clean prompt for **Universal**, **Midjourney**, **ChatGPT Image**, **Grok Imagine** or **Flux 2**. It also writes video prompts for eight video engines and captions for Instagram and X.
 
 **Live app:** https://kapiltelang.github.io/art-director-pro/
 
 ## Free and private
 * There are **no accounts, API keys, paid services or tracking**. Nothing you type is sent to a server.
 * Smart suggestions come from **local rules**.
-* **Image analysis runs on your device:**
-  * Colour, tone and composition are measured in the browser straight away.
-  * The optional **deep analysis** uses the open-source CLIP model in your browser (transformers.js).
-  * The optional **scene description** uses Florence-2 the same way.
-  * Both models are free downloads from Hugging Face. They load only when you tap the button, you see the download size first, and they stay cached afterwards. Your image is never uploaded.
 * Your work, library and settings are stored only in your browser (`localStorage`).
+* The **Analyse Image** tab is hidden in v9.1 (see below). It does not appear in the UI, and no vision model or CDN code is loaded.
 
 ## What's inside
 
 | Tab | What you do |
 | --- | --- |
 | 1 Subject | Main subject, details and setting. **Inspire me** fills a random studio. **One-tap presets**: Cinematic portrait, Dreamy landscape reel, Mughal fusion reel, Ink & gold minimal, Neuro art series, Retro-futurist city, Folk-art pattern, Product hero shot. **Festivals worldwide**: Carnival, Christmas, Día de Muertos, Diwali, Durga Puja, Eid, Halloween, Hanami, Hanukkah, Holi, Lunar New Year, Mid-Autumn, Nowruz, Kathakali, Songkran, Rangoli. You can also add **motifs** (47, filterable by region) and paste Midjourney **/describe** output, which is mapped onto pending suggestions. Presets save your current studio to History first. |
-| 2 Analyse Image | Upload a picture or use the camera. You get the dominant palette (k-means) with hex values and colour names, and **Use as palette**. You also get brightness, contrast, saturation, warmth, aspect ratio and composition. Optional **Deep analyse** (CLIP, about 85 MB once) shows image type, style, medium, subject, lighting and mood. Optional **Describe the scene** (Florence-2, about 215 MB once, experimental) adds a sentence. Every result arrives as a **Pending** suggestion, and you also get a **recreated prompt**. |
-| 3 Art Direction | 12 categories with 102 thumbnails, plus search, recently-used chips and custom entries. **Smart suggestions** are rule-based and stay Pending until you approve them. |
-| 4 Artists | 33 "in the manner of" tiles drawn from scratch, plus custom artists. |
-| 5 Styles | 98 movements and world traditions in 18 **regional packs with equal billing**:<br>• Western movements, Global contemporary<br>• South Asia, Japan, China, Korea, Persian & Islamic, Africa, Ethiopia<br>• Aboriginal Australia & Pacific, Mexico, Andes, Native North America<br>• Nordic & Celtic, Byzantine & Orthodox, Russia & Eastern Europe, Southeast Asia, Himalaya & Tibet<br>**Send to Fusion** passes your picks to the Fusion tab. |
-| 6 Materials | 52 techniques, including a Heritage group: gold leaf, natural pigments, palm leaf, cloth scroll, silk, xuan paper, urushi, mud cloth, beadwork, yarn painting, amate, papel picado tissue, alpaca weave, bark cloth, gesso panel, lacquer box, cobalt glaze, batik wax, carved wood, vellum and thangka cotton. |
-| 7 Colours | 46 palettes, including 24 regional ones, with region filter and search (also by hex). The palette builder keeps the hex values. |
-| 8 Multi-Style Fusion | 2–5 styles whose weights must total exactly 100%, with Primary, Secondary and Accent roles. |
-| 9 Final Prompt | The prompt for each of the 5 engines, with per-engine Copy and Share.<br>• Aspect ratio defaults to **9:16** (reels), with a safe-zone tip and toggle.<br>• **Tile** toggle, mood and per-engine negatives.<br>• **ChatGPT structured brief** (label-free paragraphs).<br>• Full **Midjourney panel** (see below).<br>• **Prompt checker** and a **batch of 4 variations**.<br>• Compare all engines, save as a project or series kit, export or import presets (JSON).<br>• **New empty studio**, which is non-destructive: the current work goes to History first. |
-| 10 Motion | A video prompt that describes **only the change**: what moves, camera, pace and ending.<br>• Engines: Midjourney Video, Grok Imagine, Google Veo, Kling, Runway, Luma Ray, Hailuo/MiniMax and Seedance.<br>• For engines that ignore negatives, the wording is positive.<br>• Kling and Veo get a separate negative box.<br>• Sound is written into the prompt for engines that generate audio.<br>• Adds a 9:16 crop note when your still isn't 9:16. |
-| 11 Captions | **Instagram**: hashtags hard-capped at **5** (a sixth is refused), an **AI-disclosure line**, a respectful credit line for traditions marked ❖, and your handle. **X**: a weighted **280-character counter** that fits the post automatically. |
-| 12 Library | **History** (auto-saved 4 s after you stop editing; favourites are never evicted), **Favourites**, **Projects** (open or duplicate), **Series** kits (lock the look and change the subject) and a simple **Post planner** per account. |
+| 2 Art Direction | 12 categories with 102 thumbnails, plus search, recently-used chips and custom entries. **Smart suggestions** are rule-based and stay Pending until you approve them. |
+| 3 Artists | 33 "in the manner of" tiles drawn from scratch, plus custom artists. |
+| 4 Styles | 98 movements and world traditions in 18 **regional packs with equal billing**:<br>• Western movements, Global contemporary<br>• South Asia, Japan, China, Korea, Persian & Islamic, Africa, Ethiopia<br>• Aboriginal Australia & Pacific, Mexico, Andes, Native North America<br>• Nordic & Celtic, Byzantine & Orthodox, Russia & Eastern Europe, Southeast Asia, Himalaya & Tibet<br>**Send to Fusion** passes your picks to the Fusion tab. |
+| 5 Materials | 52 techniques, including a Heritage group: gold leaf, natural pigments, palm leaf, cloth scroll, silk, xuan paper, urushi, mud cloth, beadwork, yarn painting, amate, papel picado tissue, alpaca weave, bark cloth, gesso panel, lacquer box, cobalt glaze, batik wax, carved wood, vellum and thangka cotton. |
+| 6 Colours | 46 palettes, including 24 regional ones, with region filter and search (also by hex). The palette builder keeps the hex values. |
+| 7 Multi-Style Fusion | 2–5 styles whose weights must total exactly 100%, with Primary, Secondary and Accent roles. |
+| 8 Final Prompt | The prompt for each of the 5 engines, with per-engine Copy and Share.<br>• Aspect ratio defaults to **9:16** (reels), with a safe-zone tip and toggle.<br>• **Tile** toggle, mood and per-engine negatives.<br>• **ChatGPT structured brief** (label-free paragraphs).<br>• Full **Midjourney panel** (see below).<br>• **Prompt checker** and a **batch of 4 variations**.<br>• Compare all engines, save as a project or series kit, export or import presets (JSON).<br>• **New empty studio**, which is non-destructive: the current work goes to History first. |
+| 9 Motion | A video prompt that describes **only the change**: what moves, camera, pace and ending.<br>• Engines: Midjourney Video, Grok Imagine, Google Veo, Kling, Runway, Luma Ray, Hailuo/MiniMax and Seedance.<br>• For engines that ignore negatives, the wording is positive.<br>• Kling and Veo get a separate negative box.<br>• Sound is written into the prompt for engines that generate audio.<br>• Adds a 9:16 crop note when your still isn't 9:16. |
+| 10 Captions | **Instagram**: hashtags hard-capped at **5** (a sixth is refused), an **AI-disclosure line**, a respectful credit line for traditions marked ❖, and your handle. **X**: a weighted **280-character counter** that fits the post automatically. |
+| 11 Library | **History** (auto-saved 4 s after you stop editing; favourites are never evicted), **Favourites**, **Projects** (open or duplicate), **Series** kits (lock the look and change the subject) and a simple **Post planner** per account. |
 
 **Settings (⚙):**
 * English, हिन्दी or मराठी labels.
@@ -72,14 +67,26 @@ The prompt contains **only natural-language image instructions plus engine param
 * **Install:**
   1. Open https://kapiltelang.github.io/art-director-pro/ in Chrome.
   2. Tap **⋮ → Add to Home screen / Install app**.
-  3. It runs full-screen and works offline after the first visit. Deep analysis needs internet the first time, to download the model.
+  3. It runs full-screen and works offline after the first visit.
 * **Updating:**
   * **From v8.x to v9.0:** open the app, close it completely (swipe it away from recent apps) and open it again. You only do this once.
-  * **From v9.0 on:** when a new version is published, a gold **"A new version is available · Update now"** banner appears. Tap it and the app reloads once on the new version. You no longer need to reload twice.
-* **Single file:** `ArtDirectorPro.html` (in the release folder) runs from the phone's storage without internet. Deep analysis in that file still downloads the free model the first time.
+  * **From v9.0 to v9.1, and later updates:** a gold **"A new version is available · Update now"** banner appears. Tap it and the app reloads once on the new version. You no longer need to reload twice.
+* **Single file:** `ArtDirectorPro.html` (in the release folder) runs from the phone's storage without internet.
 * **Back up:** use **Export preset** and **Import preset**, or the Library.
 
-## On-device vision: honest numbers
+## Analyse Image (hidden in v9.1)
+The on-device Analyse Image tab is turned off in this release. The source stays in the repo behind a single flag:
+
+```ts
+// src/features.ts
+FEATURES.imageAnalysis = false  // set to true and rebuild to restore the tab
+```
+
+When the flag is off, the tab is not in the UI, no model or runtime chunk is in the bundle, and the app makes no Hugging Face or jsDelivr requests. Analysis tests are skipped automatically.
+
+When you turn it back on, this is what it does: upload or camera; a k-means palette with hex values and colour names, plus “Use as palette”; brightness, contrast, saturation, warmth, aspect and composition; optional Deep analyse (CLIP, about 85 MB once) and an experimental scene description (Florence-2, about 215 MB once). Results arrive as Pending suggestions, with a recreated prompt. Your image never leaves the device.
+
+**Honest numbers (from the v9.0 browser tests, for when the feature is re-enabled):**
 **Model and download:**
 * `Xenova/clip-vit-base-patch32`, vision tower quantised to q4: 63.6 MB.
 * ONNX Runtime WASM, about 21 MB, from jsDelivr.
@@ -113,17 +120,15 @@ The prompt contains **only natural-language image instructions plus engine param
 ```bash
 npm install
 npm run dev            # http://localhost:5173
-npm test               # Vitest: 164 unit tests
-npm run build          # dist/ (PWA). Removes the unused local ORT wasm copy
-npm run build:single   # dist-single/index.html (one self-contained file; vision loads from the CDN on tap)
-npm run test:e2e       # Playwright, Pixel 7, installed Chrome (23 tests, includes the real CLIP model run)
-SKIP_MODEL=1 npm run test:e2e   # offline: skip model downloads
-CAPTION=1 npx playwright test analyse   # also run the 215 MB Florence-2 caption test
+npm test               # Vitest unit tests (analysis tests skip while the flag is off)
+npm run build          # dist/ (PWA)
+npm run build:single   # dist-single/index.html (one self-contained file)
+npm run test:e2e       # Playwright, Pixel 7, installed Chrome
 SHOTS_DIR=../art-director-pro-shots npx playwright test screenshots
 ```
 * If Chrome isn't installed, use `PW_BUNDLED=1` after `npx playwright install chromium`.
-* `scripts/build-embeddings.ts` regenerates the label embeddings.
-* `scripts/eval-vision.ts` runs the accuracy check (`npx vite-node …`).
+* Image-analysis e2e tests (and the optional Florence-2 caption test) run again when `FEATURES.imageAnalysis` is true.
+* `scripts/build-embeddings.ts` and `scripts/eval-vision.ts` are for that feature.
 
 ## Deploy
 GitHub Pages serves the `gh-pages` branch, which holds the contents of `dist` plus `.nojekyll`. Asset paths are relative, so the app works under `/art-director-pro/`. Any static host works too: Netlify Drop, Vercel or Cloudflare Pages.
@@ -134,13 +139,13 @@ src/
   data/        catalogues + SVG thumbnails: styles, worldStyles, regions, colours, materials, motifs, presets, motion, artDirection, artists
   lib/         prompt (all engines), motion, captions, library, checker, variations, inspire, describe, suggest, imageStats, analysis, swUpdate, settings
   vision/      labels, precomputed embeddings, scoring, lazy transformers.js runtime
-  tabs/        the 12 tabs
-public/sw.js   offline cache + one-tap update flow (cache adp-v9.0.0)
+  features.ts  feature flags (FEATURES.imageAnalysis) and the visible tab list
+  tabs/        the 11 visible tabs (AnalyseTab is kept, hidden by the flag)
+public/sw.js   offline cache + one-tap update flow (cache adp-v9.1.0)
 tests/unit     Vitest   ·   tests/e2e  Playwright (Pixel 7)   ·   tests/fixtures  test images
 ```
 
 ## Limitations
 * Suggestions are rule-based, not a language model. That is deliberate: it keeps the app free and offline.
-* Vision labels come only from this app's catalogue. A tradition the catalogue doesn't have can't be recognised.
 * Fusion percentages are wording that steers the engine. No engine guarantees exact proportions.
 * Saved work lives in one browser on one device. Use export, import or the Library to move it.

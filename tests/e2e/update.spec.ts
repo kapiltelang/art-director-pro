@@ -24,23 +24,23 @@ test('update banner applies a new version with one tap', async ({ page }) => {
     await page.goto('http://127.0.0.1:4180/?sw=1');
     await page.waitForFunction(() => navigator.serviceWorker?.controller != null, null, { timeout: 20_000 });
     const before = await page.evaluate(() => caches.keys());
-    expect(before).toContain('adp-v9.0.0');
+    expect(before).toContain('adp-v9.1.0');
     await expect(page.getByTestId('update-banner')).toHaveCount(0); // first install is not an update
 
-    const sw = readFileSync(join(dir, 'sw.js'), 'utf8').replace("VERSION = '9.0.0'", "VERSION = '9.0.1-test'");
+    const sw = readFileSync(join(dir, 'sw.js'), 'utf8').replace("VERSION = '9.1.0'", "VERSION = '9.1.1-test'");
     writeFileSync(join(dir, 'sw.js'), sw);
     let reloads = 0;
     page.on('framenavigated', (f) => { if (f === page.mainFrame()) reloads++; });
     await page.evaluate(() => navigator.serviceWorker.getRegistration().then((r) => r?.update()));
     await expect(page.getByTestId('update-banner')).toBeVisible({ timeout: 20_000 });
     await page.getByTestId('update-now').click();
-    await page.waitForFunction(() => caches.keys().then((k) => k.includes('adp-v9.0.1-test')), null, { timeout: 20_000 });
+    await page.waitForFunction(() => caches.keys().then((k) => k.includes('adp-v9.1.1-test')), null, { timeout: 20_000 });
     await page.waitForLoadState('load');
     await expect(page.getByTestId('panel-subject')).toBeVisible();
     await page.waitForTimeout(1500);
     expect(reloads).toBe(1); // exactly one automatic reload
     await expect(page.getByTestId('update-banner')).toHaveCount(0);
-    await expect.poll(() => page.evaluate(() => caches.keys())).not.toContain('adp-v9.0.0');
+    await expect.poll(() => page.evaluate(() => caches.keys())).not.toContain('adp-v9.1.0');
   } finally {
     server.close();
   }

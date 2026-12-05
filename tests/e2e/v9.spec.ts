@@ -166,3 +166,28 @@ test.describe('v9: presets, regions and settings', () => {
     expect(await page.evaluate(() => document.documentElement.classList.contains('large-text'))).toBe(true);
   });
 });
+
+test.describe('v9.1: Analyse Image is hidden', () => {
+  test('no Analyse tab, and using the app never contacts model or CDN hosts', async ({ page }) => {
+    const hosts = new Set<string>();
+    const assets: string[] = [];
+    page.on('request', (r) => {
+      try {
+        const u = new URL(r.url());
+        if (/^https?:$/.test(u.protocol)) hosts.add(u.host);
+        if (u.pathname.includes('/assets/')) assets.push(u.pathname);
+      } catch { /* ignore */ }
+    });
+    await fresh(page);
+    await expect(page.getByTestId('tab-analyse')).toHaveCount(0);
+    await expect(page.getByTestId('panel-analyse')).toHaveCount(0);
+    expect(await page.locator('.brand p').textContent()).toMatch(/v9\.1/);
+    await tab(page, 'styles');
+    await tab(page, 'final');
+    await tab(page, 'motion');
+    await tab(page, 'library');
+    const external = [...hosts].filter((h) => !/^127\.0\.0\.1:\d+$/.test(h));
+    expect(external).toEqual([]);
+    expect(assets.join(' ')).not.toMatch(/transformers|embeds\.gen/i);
+  });
+});

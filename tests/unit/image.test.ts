@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest';
+import { FEATURES } from '../../src/features';
 import sharp from 'sharp';
 import { analysePixels, kmeans, nearestAspect } from '../../src/lib/imageStats';
 import { analysisSuggestions, recreatePrompt } from '../../src/lib/analysis';
@@ -18,7 +19,7 @@ async function load(file: string, max = 160) {
 }
 const dist = (a: string, b: number[]) => Math.hypot(...[1, 3, 5].map((i, j) => parseInt(a.slice(i, i + 2), 16) - b[j]));
 
-describe('on-device palette extraction', () => {
+describe.skipIf(!FEATURES.imageAnalysis)('on-device palette extraction', () => {
   it('finds the three exact colours of a synthetic test image in equal shares', async () => {
     const { px, w, h, ow, oh } = await load('blocks.png');
     const a = analysePixels(px, w, h, ow, oh);
@@ -56,7 +57,7 @@ describe('on-device palette extraction', () => {
   });
 });
 
-describe('image results become pending suggestions', () => {
+describe.skipIf(!FEATURES.imageAnalysis)('image results become pending suggestions', () => {
   it('pixels-only analysis: palette with hexes, closest preset, aspect, all pending', async () => {
     const { px, w, h, ow, oh } = await load('wave.jpg');
     const stats = analysePixels(px, w, h, ow, oh);
@@ -93,7 +94,7 @@ describe('image results become pending suggestions', () => {
   });
 });
 
-describe('zero-shot scoring against the precomputed label bank', () => {
+describe.skipIf(!FEATURES.imageAnalysis)('zero-shot scoring against the precomputed label bank', () => {
   const bank = decodeBank(EMBED_B64, EMBED_KEYS, EMBED_SCALES, EMBED_DIM);
   it('bank covers every label with unit-length vectors', () => {
     expect(bank.keys.length).toBe(VISION_LABELS.length);
@@ -112,7 +113,7 @@ describe('zero-shot scoring against the precomputed label bank', () => {
   });
 });
 
-describe('caption cleaning', () => {
+describe.skipIf(!FEATURES.imageAnalysis)('caption cleaning', () => {
   it('drops Florence-2 stock openers and keeps the first sentence', async () => {
     const { captionSubject } = await import('../../src/lib/analysis');
     expect(captionSubject('In this image we can see a tiger. In the background of the image there are plants.')).toBe('a tiger');

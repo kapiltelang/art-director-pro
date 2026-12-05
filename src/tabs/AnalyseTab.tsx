@@ -1,3 +1,4 @@
+/** Hidden unless FEATURES.imageAnalysis is true in src/features.ts. */
 import { useEffect, useRef, useState, type ChangeEvent } from 'react';
 import { useStudio } from '../store';
 import { Section, SuggestionList, CopyShare } from '../components/ui';

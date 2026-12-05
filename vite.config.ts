@@ -1,4 +1,5 @@
 import { defineConfig } from 'vite';
+import { FEATURES } from './src/features';
 import react from '@vitejs/plugin-react';
 import { viteSingleFile } from 'vite-plugin-singlefile';
 
@@ -21,7 +22,7 @@ export default defineConfig(({ mode }) => {
           ]
         : []),
     ],
-    define: { __SINGLE_FILE__: JSON.stringify(single) },
+    define: { __SINGLE_FILE__: JSON.stringify(single), __ADP_IMAGE_ANALYSIS__: JSON.stringify(FEATURES.imageAnalysis) },
     build: single
       ? { outDir: 'dist-single', copyPublicDir: false, assetsInlineLimit: 100000000, cssCodeSplit: false }
       : { outDir: 'dist' },

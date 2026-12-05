@@ -1,11 +1,12 @@
 import { test, expect } from '@playwright/test';
+import { FEATURES } from '../../src/features';
 import { fresh, tab } from './util';
 import { assertClean } from '../unit/helpers';
 
 // Real on-device analysis in headless Chromium at the Pixel 7 viewport.
 // The deep-analysis test downloads the free CLIP model (~64 MB) + ONNX runtime once; set SKIP_MODEL=1 to skip it offline.
 
-test.describe('v9: image input (on-device)', () => {
+ (FEATURES.imageAnalysis ? test.describe : test.describe.skip)('v9: image input (on-device)', () => {
   test('upload → palette with hex + names → use as palette → pending suggestions → recreated prompt', async ({ page }) => {
     await fresh(page);
     await tab(page, 'analyse');

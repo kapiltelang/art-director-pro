@@ -92,22 +92,9 @@ test('mobile screenshots of key tabs (Pixel 7)', async ({ page }) => {
   await top();
   await shot('12-library');
 
-  await tab(page, 'analyse');
-  await page.getByTestId('analyse-file').setInputFiles('tests/fixtures/wave.jpg');
-  await expect(page.getByTestId('swatch-item').first()).toBeVisible();
-  await top();
-  await shot('13-analyse-palette');
-  if (!process.env.SKIP_MODEL) {
-    await page.getByTestId('deep-analyse').click();
-    await expect(page.getByTestId('vision-results')).toBeVisible({ timeout: 240_000 });
-    await to('[data-testid="vision-results"]');
-    await shot('14-analyse-deep');
-    await to('#image-suggestions');
-    await shot('15-analyse-suggestions');
-  }
   await page.getByTestId('settings-btn').click();
   await page.waitForTimeout(300);
-  await shot('16-settings');
+  await shot('13-settings');
 
   writeFileSync(`${dir}/sample-prompts.txt`, [
     ...Object.entries(prompts).map(([k, v]) => `${k.toUpperCase()}\n${v}`),

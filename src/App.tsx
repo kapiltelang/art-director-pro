@@ -1,7 +1,6 @@
-import { useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { StudioProvider, useStudio } from './store';
 import { SubjectTab } from './tabs/SubjectTab';
-import { AnalyseTab } from './tabs/AnalyseTab';
 import { ArtDirectionTab } from './tabs/ArtDirectionTab';
 import { ArtistsTab, StylesTab, MaterialsTab, ColoursTab } from './tabs/GalleryTabs';
 import { FusionTab } from './tabs/FusionTab';
@@ -10,12 +9,11 @@ import { MotionTab } from './tabs/MotionTab';
 import { SocialTab } from './tabs/SocialTab';
 import { LibraryTab } from './tabs/LibraryTab';
 import { SettingsSheet } from './components/SettingsSheet';
+import { TABS, APP_VERSION } from './features';
 import { copyText } from './lib/io';
 import { AD_CATEGORIES } from './data/artDirection';
 import { ENGINES } from './data/promptOptions';
 import type { StudioState } from './types';
-
-export const APP_VERSION = '9.0';
 
 const ICONS: Record<string, string> = {
   subject: 'M12 4a4 4 0 1 1 0 8 4 4 0 0 1 0-8zm-7 16c0-4 3-6 7-6s7 2 7 6',
@@ -32,8 +30,6 @@ const ICONS: Record<string, string> = {
   library: 'M5 4h4v16H5zM10 4h4v16h-4zM15 5l4-1 2 15-4 1z',
 };
 
-export const TABS: { id: string }[] = ['subject', 'analyse', 'direction', 'artists', 'styles', 'materials', 'colours', 'fusion', 'final', 'motion', 'social', 'library'].map((id) => ({ id }));
-
 function count(state: StudioState, id: string, libCount: number): number {
   switch (id) {
     case 'subject': return (state.subject.main.trim() ? 1 : 0) + state.motifs.length;
@@ -49,6 +45,19 @@ function count(state: StudioState, id: string, libCount: number): number {
     case 'library': return libCount;
     default: return 0;
   }
+}
+
+
+// Loaded only when FEATURES.imageAnalysis is true. Vite inlines __ADP_IMAGE_ANALYSIS__
+// so this import() is dropped from the production bundle when the flag is off.
+function AnalyseSlot() {
+  if (!__ADP_IMAGE_ANALYSIS__) return null;
+  const Lazy = lazy(() => import('./tabs/AnalyseTab').then((m) => ({ default: m.AnalyseTab })));
+  return (
+    <Suspense fallback={<p className="muted">Loading…</p>}>
+      <Lazy />
+    </Suspense>
+  );
 }
 
 function UpdateBanner() {
@@ -117,7 +126,7 @@ function Studio() {
 
       <main className="content" data-testid={`panel-${tab}`}>
         {tab === 'subject' && <SubjectTab />}
-        {tab === 'analyse' && <AnalyseTab />}
+        {__ADP_IMAGE_ANALYSIS__ && tab === 'analyse' && <AnalyseSlot />}
         {tab === 'direction' && <ArtDirectionTab />}
         {tab === 'artists' && <ArtistsTab />}
         {tab === 'styles' && <StylesTab goFusion={() => goTo('fusion')} />}
