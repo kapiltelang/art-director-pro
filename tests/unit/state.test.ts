@@ -40,12 +40,13 @@ describe('persistence', () => {
   it('migrates v1 saves: retired Midjourney versions move to V8.2, old fields kept', () => {
     const v1 = { version: 1, subject: { main: 'old' }, prompt: { aspect: '4:5', mj: { version: 'niji 6', stylize: 250, raw: true } } };
     const m = mergeState(v1);
-    expect(m.version).toBe(2);
+    expect(m.version).toBe(3);
     expect(m.prompt.mj.version).toBe('8.2');
     expect(m.prompt.mj.stylize).toBe(250);
     expect(m.prompt.aspect).toBe('4:5');
     expect(m.motifs).toEqual([]);
-    expect(mergeState({ prompt: { mj: { version: '7' } } }).prompt.mj.version).toBe('7');
+    expect(mergeState({ prompt: { mj: { version: '7' } } }).prompt.mj.version).toBe('8.2'); // unversioned → inherited default
+    expect(mergeState({ version: 3, prompt: { mj: { version: '7' } } }).prompt.mj.version).toBe('7'); // explicit pick after v9.2
   });
   it('exports and imports presets', () => {
     const s = sampleState();

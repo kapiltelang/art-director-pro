@@ -2,7 +2,22 @@ import type { StudioState } from '../types';
 import { DEFAULT_ASPECT, MJ_DEFAULT_VERSION, MJ_VERSIONS } from '../data/promptOptions';
 
 export const STORAGE_KEY = 'artDirectorPro.state.v1';
-export const STATE_VERSION = 2;
+export const STATE_VERSION = 3;
+
+/**
+ * Midjourney versions that were app defaults before v9.2 (v8.3 defaulted to V7 and V9.0/9.1 carried it forward).
+ * Saved states older than STATE_VERSION 3 cannot tell "picked V7" from "inherited V7", so they move to V8.2.
+ * From STATE_VERSION 3 on, an explicit V7 choice is kept.
+ */
+export const LEGACY_DEFAULT_MJ = ['7', '6', '6.1', 'niji 6', '5.2'];
+
+export function migrateMjVersion(version: unknown, savedStateVersion: unknown): string {
+  const v = typeof version === 'string' ? version : '';
+  const old = typeof savedStateVersion !== 'number' || savedStateVersion < 3;
+  if (!MJ_VERSIONS.some((x) => x.id === v)) return MJ_DEFAULT_VERSION;
+  if (old && LEGACY_DEFAULT_MJ.includes(v)) return MJ_DEFAULT_VERSION;
+  return v;
+}
 
 export function defaultState(): StudioState {
   return {
@@ -64,9 +79,10 @@ export function mergeState(saved: unknown): StudioState {
     }
     return typeof s === typeof b ? s : b;
   };
+  const savedVersion = isObj(saved) ? saved.version : undefined;
   const st = merge(base, saved) as StudioState;
-  // v1 → v2 migration: retired Midjourney versions move to the current default.
-  if (!MJ_VERSIONS.some((v) => v.id === st.prompt.mj.version)) st.prompt.mj.version = MJ_DEFAULT_VERSION;
+  // v1/v2 → v3: retired or inherited old-default Midjourney versions move to V8.2.
+  st.prompt.mj.version = migrateMjVersion(st.prompt.mj.version, savedVersion);
   st.version = STATE_VERSION;
   return st;
 }

@@ -1,5 +1,9 @@
 import type { StudioState } from '../types';
-import { mergeState, uid } from './state';
+import { mergeState, migrateMjVersion, uid } from './state';
+import { buildPrompt } from './prompt';
+
+/** Bump when stored library items need migrating. 2 = v9.2 (Midjourney V7 default → V8.2). */
+export const LIBRARY_VERSION = 2;
 
 export const LIBRARY_KEY = 'artDirectorPro.library.v1';
 export const HISTORY_MAX = 60;
@@ -43,6 +47,7 @@ export interface PlannedPost {
   done: boolean;
 }
 export interface Library {
+  version?: number;
   history: HistoryEntry[];
   projects: Project[];
   series: SeriesBible[];
@@ -51,7 +56,7 @@ export interface Library {
 }
 
 export function emptyLibrary(): Library {
-  return { history: [], projects: [], series: [], planner: [], recent: { styles: [], materials: [], colours: [], artists: [], ad: [] } };
+  return { version: LIBRARY_VERSION, history: [], projects: [], series: [], planner: [], recent: { styles: [], materials: [], colours: [], artists: [], ad: [] } };
 }
 
 const store = (): Storage | undefined => (typeof localStorage !== 'undefined' ? localStorage : undefined);
@@ -62,16 +67,41 @@ export function loadLibrary(storage = store()): Library {
     if (!raw) return emptyLibrary();
     const j = JSON.parse(raw);
     const base = emptyLibrary();
-    return {
+    const lib: Library = {
+      version: LIBRARY_VERSION,
       history: Array.isArray(j.history) ? j.history : [],
       projects: Array.isArray(j.projects) ? j.projects : [],
       series: Array.isArray(j.series) ? j.series : [],
       planner: Array.isArray(j.planner) ? j.planner : [],
       recent: { ...base.recent, ...(j.recent && typeof j.recent === 'object' ? j.recent : {}) },
     };
+    return (typeof j.version === 'number' && j.version >= LIBRARY_VERSION) ? lib : migrateLibrary(lib);
   } catch {
     return emptyLibrary();
   }
+}
+
+/** Library items saved before v9.2 carry the old V7 default: move them (and their prompt text) to V8.2. */
+export function migrateLibrary(lib: Library): Library {
+  const fixState = <T extends { state: Omit<StudioState, 'ui'> }>(item: T): T => {
+    const st = mergeState(item.state);
+    const { ui: _ui, ...rest } = st;
+    return { ...item, state: rest };
+  };
+  const history = lib.history.map((h) => {
+    if (!h || !h.state) return h;
+    const before = (h.state as { prompt?: { mj?: { version?: string } } }).prompt?.mj?.version;
+    const fixed = fixState(h);
+    if (before !== fixed.state.prompt.mj.version && h.engine === 'midjourney') {
+      const p = buildPrompt({ ...fixed.state, ui: { tab: 'final' } } as StudioState, 'midjourney');
+      return { ...fixed, prompt: p || h.prompt };
+    }
+    return fixed;
+  });
+  const projects = lib.projects.map((p) => (p && p.state ? fixState(p) : p));
+  const series = lib.series.map((s) => (s && s.lock ? { ...s, lock: { ...s.lock, version: migrateMjVersion(s.lock.version, 2) } } : s));
+  const planner = lib.planner.map((p) => (p && typeof p.prompt === 'string' ? { ...p, prompt: p.prompt.replace(/ --v 7(?=\s|$)/g, ' --v 8.2') } : p));
+  return { ...lib, version: LIBRARY_VERSION, history, projects, series, planner };
 }
 
 export function saveLibrary(lib: Library, storage = store()) {
