@@ -58,9 +58,9 @@ describe('one-tap update banner (fixes the two-reload problem)', () => {
   });
   it('sw.js: v9 cache name, waits for the tap, listens for SKIP_WAITING', () => {
     const sw = readFileSync('public/sw.js', 'utf8');
-    expect(sw).toMatch(/VERSION = '9\.1\.0'/);
-    expect(sw).toMatch(/adp-v\$\{VERSION\}|adp-v9\.1\.0/);
+    expect(sw).toMatch(/VERSION = '9\.2\.0'/);
+    expect(sw).toMatch(/adp-v\$\{VERSION\}|adp-v9\.2\.0/);
     expect(sw).toContain('SKIP_WAITING');
-    expect(readFileSync('package.json', 'utf8')).toContain('"version": "9.1.0"');
+    expect(readFileSync('package.json', 'utf8')).toContain('"version": "9.2.0"');
   });
 });

@@ -10,7 +10,7 @@ export const FEATURES = {
   imageAnalysis: false,
 } as const;
 
-export const APP_VERSION = '9.1';
+export const APP_VERSION = '9.2';
 
 export const TAB_ORDER = ['subject', 'analyse', 'direction', 'artists', 'styles', 'materials', 'colours', 'fusion', 'final', 'motion', 'social', 'library'] as const;
 

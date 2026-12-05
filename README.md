@@ -1,8 +1,11 @@
-# ART DIRECTOR PRO · v9.1
+# ART DIRECTOR PRO · v9.2
 
 ART DIRECTOR PRO is a free, mobile-first **AI art prompt studio**. It writes prompts; it does not make images or video itself. You pick visual options across 11 tabs that share one state, and the app turns them into one clean prompt for **Universal**, **Midjourney**, **ChatGPT Image**, **Grok Imagine** or **Flux 2**. It also writes video prompts for eight video engines and captions for Instagram and X.
 
 **Live app:** https://kapiltelang.github.io/art-director-pro/
+
+## What changed in v9.2
+* **Midjourney V7 fix.** v8.3 used V7 as its default and saved it in state version 1. V7 is still a valid choice, so the v9.0 migration (which only replaced *invalid* versions) kept it, and v9.0/9.1 then re-saved it, along with Library snapshots and Series locks. v9.2 adds a versioned migration (state v3, library v2): an inherited V7 from any earlier save becomes **V8.2** everywhere (Final prompt, presets, Series, Library history/projects, Compare and Motion). V7 stays only if you pick it again after updating.
 
 ## Free and private
 * There are **no accounts, API keys, paid services or tracking**. Nothing you type is sent to a server.
@@ -141,7 +144,7 @@ src/
   vision/      labels, precomputed embeddings, scoring, lazy transformers.js runtime
   features.ts  feature flags (FEATURES.imageAnalysis) and the visible tab list
   tabs/        the 11 visible tabs (AnalyseTab is kept, hidden by the flag)
-public/sw.js   offline cache + one-tap update flow (cache adp-v9.1.0)
+public/sw.js   offline cache + one-tap update flow (cache adp-v9.2.0)
 tests/unit     Vitest   ·   tests/e2e  Playwright (Pixel 7)   ·   tests/fixtures  test images
 ```
 
