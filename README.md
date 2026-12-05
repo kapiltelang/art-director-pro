@@ -1,8 +1,14 @@
-# ART DIRECTOR PRO · v9.2
+# ART DIRECTOR PRO · v9.3
 
 ART DIRECTOR PRO is a free, mobile-first **AI art prompt studio**. It writes prompts; it does not make images or video itself. You pick visual options across 11 tabs that share one state, and the app turns them into one clean prompt for **Universal**, **Midjourney**, **ChatGPT Image**, **Grok Imagine** or **Flux 2**. It also writes video prompts for eight video engines and captions for Instagram and X.
 
 **Live app:** https://kapiltelang.github.io/art-director-pro/
+
+## What changed in v9.3
+* **Real AI sample thumbnails.** 265 gallery cards now show a real AI-generated sample instead of a hand-drawn icon: all **98 styles**, **33 artists**, **52 materials**, **24 one-tap and festival presets**, and **58 Art Direction options** (composition, perspective, creative intention, lighting, texture, finish). Each category uses one consistent subject so you compare like with like: a grey heron by a river for styles, a pear and a small cup for materials, a lone tree and figure for composition and intention, a city tower for perspective, a marble bust for lighting, surface close-ups for texture and a small sculpted bird for finish. Artist samples are original scenes *in the manner of* each artist, not copies of real works. Culturally sensitive traditions use original motifs with no sacred figures.
+* The images were made once with a free built-in image tool and ship as static 256 px WebP files in `public/thumbs/` (about 2.8 MB in total, about 11 KB each on average). They lazy-load and fade in over the original SVG. If an image fails to load, you see the SVG instead. Colour palettes keep their colour swatches. Focal point, visual flow, spatial design, storytelling, style integration and constraints keep their diagrams. The service worker caches thumbnails cache-first in their own cache, so they stay available offline and are not downloaded again after app updates.
+* The **single-file HTML** (`ArtDirectorPro.html`) keeps the hand-drawn SVG thumbnails. It is opened straight from a phone's file manager, so it has no `thumbs/` folder, and inlining 265 images would make it about 4 MB larger.
+* To regenerate: put the source images in `$THUMB_SRC` and run `node scripts/make-thumbs.mjs all`. This rewrites `public/thumbs/` and `src/thumbs/imageManifest.ts`.
 
 ## What changed in v9.2
 * **Midjourney V7 fix.** v8.3 used V7 as its default and saved it in state version 1. V7 is still a valid choice, so the v9.0 migration (which only replaced *invalid* versions) kept it, and v9.0/9.1 then re-saved it, along with Library snapshots and Series locks. v9.2 adds a versioned migration (state v3, library v2): an inherited V7 from any earlier save becomes **V8.2** everywhere (Final prompt, presets, Series, Library history/projects, Compare and Motion). V7 stays only if you pick it again after updating.
@@ -139,12 +145,12 @@ GitHub Pages serves the `gh-pages` branch, which holds the contents of `dist` pl
 ## Project structure
 ```
 src/
-  data/        catalogues + SVG thumbnails: styles, worldStyles, regions, colours, materials, motifs, presets, motion, artDirection, artists
+  data/        catalogues + SVG thumbnails (AI sample images attached via thumbs/images.ts): styles, worldStyles, regions, colours, materials, motifs, presets, motion, artDirection, artists
   lib/         prompt (all engines), motion, captions, library, checker, variations, inspire, describe, suggest, imageStats, analysis, swUpdate, settings
   vision/      labels, precomputed embeddings, scoring, lazy transformers.js runtime
   features.ts  feature flags (FEATURES.imageAnalysis) and the visible tab list
   tabs/        the 11 visible tabs (AnalyseTab is kept, hidden by the flag)
-public/sw.js   offline cache + one-tap update flow (cache adp-v9.2.0)
+public/sw.js   offline cache + one-tap update flow (cache adp-v9.3.0; AI thumbnails in a separate adp-thumbs-v1 cache)
 tests/unit     Vitest   ·   tests/e2e  Playwright (Pixel 7)   ·   tests/fixtures  test images
 ```
 

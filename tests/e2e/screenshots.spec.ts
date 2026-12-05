@@ -15,6 +15,9 @@ test('mobile screenshots of key tabs (Pixel 7)', async ({ page }) => {
   const shot = async (name: string, full = false) => {
     await page.getByTestId('toast').evaluate((e) => e.classList.remove('show')).catch(() => undefined);
     await page.waitForTimeout(350);
+    // let the lazy AI sample thumbnails in view finish loading and fading in
+    await page.waitForFunction(() => Array.from(document.querySelectorAll('img.thumb-img')).every((i) => { const r = i.getBoundingClientRect(); return r.bottom < 0 || r.top > innerHeight || (i as HTMLImageElement).complete; }), null, { timeout: 15_000 }).catch(() => undefined);
+    await page.waitForTimeout(400);
     await page.screenshot({ path: `${dir}/${name}.png`, fullPage: full });
   };
 

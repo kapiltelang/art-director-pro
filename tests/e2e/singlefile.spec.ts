@@ -19,6 +19,9 @@ test('single-file HTML works offline from file:// with zero network requests', a
   await page.getByTestId('tab-styles').click();
   await page.locator('[data-option-id="style.surrealism"]').click();
   await expect(page.getByTestId('live-prompt')).toContainText('In the style of Surrealism');
+  // The single file has no thumbs/ folder: it keeps the hand-drawn SVG thumbnails and never requests sample images.
+  expect(await page.locator('img.thumb-img').count()).toBe(0);
+  expect(await page.locator('[data-testid="card"] .thumb-svg svg').count()).toBeGreaterThanOrEqual(98);
   await page.reload();
   await expect(page.getByTestId('live-prompt')).toContainText('glass whale'); // persistence works from file://
   expect(external).toEqual([]);
