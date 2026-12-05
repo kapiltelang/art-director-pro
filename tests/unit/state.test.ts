@@ -32,8 +32,20 @@ describe('persistence', () => {
     expect(partial.subject.details).toBe('');
     expect(partial.prompt.engine).toBe('grok');
     expect(partial.prompt.mj.stylize).toBe(300);
-    expect(partial.prompt.mj.version).toBe('7');
+    expect(partial.prompt.mj.version).toBe('8.2');
+    expect(partial.prompt.aspect).toBe('9:16');
+    expect(partial.motion.engine).toBe('mj');
     expect((partial as unknown as Record<string, unknown>).bogus).toBeUndefined();
+  });
+  it('migrates v1 saves: retired Midjourney versions move to V8.2, old fields kept', () => {
+    const v1 = { version: 1, subject: { main: 'old' }, prompt: { aspect: '4:5', mj: { version: 'niji 6', stylize: 250, raw: true } } };
+    const m = mergeState(v1);
+    expect(m.version).toBe(2);
+    expect(m.prompt.mj.version).toBe('8.2');
+    expect(m.prompt.mj.stylize).toBe(250);
+    expect(m.prompt.aspect).toBe('4:5');
+    expect(m.motifs).toEqual([]);
+    expect(mergeState({ prompt: { mj: { version: '7' } } }).prompt.mj.version).toBe('7');
   });
   it('exports and imports presets', () => {
     const s = sampleState();

@@ -41,3 +41,14 @@ export function stamp(): string {
   const p = (n: number) => String(n).padStart(2, '0');
   return `${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}`;
 }
+
+/** Android/iOS share sheet via the Web Share API. */
+export async function shareText(text: string, title = 'Prompt'): Promise<'shared' | 'cancelled' | 'failed'> {
+  try {
+    if (typeof navigator === 'undefined' || typeof navigator.share !== 'function') return 'failed';
+    await navigator.share({ title, text });
+    return 'shared';
+  } catch (e) {
+    return (e as Error)?.name === 'AbortError' ? 'cancelled' : 'failed';
+  }
+}

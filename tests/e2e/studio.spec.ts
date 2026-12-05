@@ -66,7 +66,7 @@ test.describe('multi-style fusion', () => {
     // catalogue is visual + searchable
     const sigs = await thumbSignatures(page, 'fusion-card');
     expect(new Set(sigs).size).toBe(sigs.length);
-    await page.getByTestId('fusion-search').fill('deco');
+    await page.getByTestId('fusion-search').fill('art deco');
     await expect(page.locator('[data-testid="fusion-card"]')).toHaveCount(1);
     await page.getByTestId('fusion-search').fill('');
 
@@ -233,7 +233,7 @@ test.describe('shared state, persistence and output', () => {
     await page.getByTestId('additional').fill('Additional instructions: ripples glow gold --ar 1:1');
 
     const out: Record<string, string> = {};
-    for (const e of ['universal', 'midjourney', 'chatgpt', 'grok']) {
+    for (const e of ['universal', 'midjourney', 'chatgpt', 'grok', 'flux']) {
       await page.getByTestId('engine').locator(`[data-value="${e}"]`).click();
       out[e] = await page.getByTestId('final-prompt').inputValue();
       assertClean(out[e]);
@@ -241,7 +241,7 @@ test.describe('shared state, persistence and output', () => {
       expect(out[e]).toContain('Kerala mural');
       expect(out[e]).not.toMatch(/Subject|Additional instructions|Style:/);
     }
-    expect(out.midjourney).toMatch(/ --ar 9:16 --v 7 --no text, blurry, cropped$/);
+    expect(out.midjourney).toMatch(/ --ar 9:16 --v 8.2 --no text, blurry, cropped$/);
     expect(out.midjourney.match(/--ar/g)).toHaveLength(1);
     for (const e of ['universal', 'chatgpt', 'grok']) {
       expect(out[e]).not.toMatch(/--/);
@@ -250,6 +250,9 @@ test.describe('shared state, persistence and output', () => {
     }
     expect(out.chatgpt.startsWith('Create an image of a koi dragon')).toBe(true);
     expect(out.grok.startsWith('A tall vertical 9:16 image of a koi dragon')).toBe(true);
+    // Flux 2: no negatives at all, rewritten as positives
+    expect(out.flux).not.toMatch(/--|Avoid/);
+    expect(out.flux).toContain('Rendered with clean surfaces free of lettering, crisp, sharply resolved details and the whole subject comfortably inside the frame.');
 
     // Midjourney params panel
     await page.getByTestId('engine').locator('[data-value="midjourney"]').click();
@@ -257,7 +260,8 @@ test.describe('shared state, persistence and output', () => {
     await page.getByTestId('mj-raw').check();
     const mj = await page.getByTestId('final-prompt').inputValue();
     expect(mj).toContain('--stylize 400');
-    expect(mj).toContain('--style raw');
+    expect(mj).toContain('--raw');
+    expect(mj).not.toContain('--style raw');
   });
 
   test('copy, .txt download, preset export/import and reset', async ({ page, context }) => {
@@ -269,8 +273,8 @@ test.describe('shared state, persistence and output', () => {
     const prompt = await finalPrompt(page);
     expect(prompt.length).toBeGreaterThan(20);
 
-    await page.getByTestId('copy-btn').click();
-    await expect(page.getByTestId('toast')).toHaveText('Prompt copied');
+    await page.getByTestId('final-copy').click();
+    await expect(page.getByTestId('toast')).toHaveText(/copied$/);
     expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(prompt);
 
     const [txt] = await Promise.all([page.waitForEvent('download'), page.getByTestId('download-txt').click()]);

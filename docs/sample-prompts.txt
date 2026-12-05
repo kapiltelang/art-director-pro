@@ -1,5 +1,35 @@
-MIDJOURNEY
-A Kathakali dancer mid-spin, silk skirts flaring, eyes closed, set in an abandoned temple courtyard at dawn. A stylistic fusion of Mughal Miniature at 50% as the dominant style, Art Nouveau at 30% as a secondary influence and Baroque at 20% as a subtle accent. Inspired by Raja Ravi Varma and Gustav Klimt. Created with rich, buttery oil paint with luminous glazes, together with primed linen canvas with a subtle weave. Using a royal Rajasthani palette of indigo, saffron, pink and gold. Composed on the rule of thirds with the subject on a strong intersection, with the focal point isolated by a pool of light, from a low worm's-eye angle looking up. Bathed in warm golden-hour sunlight, with volumetric god rays cutting through haze, with soft Rembrandt key light sculpting the face, with thick, sculptural impasto brushwork, with gilded gold-leaf accents. The mood is majestic and dreamy. Keep the image free of text, lettering and logos. Marigold petals hang suspended in the air. --ar 4:5 --v 7 --no text, watermark, extra fingers
+UNIVERSAL
+A koi dragon rising from a lotus pond, set in a misty temple garden at dawn. In the style of Ukiyo-e, with flat woodblock colour, elegant outlines and stylised waves. Using a soft cherry-blossom palette of petal pink, blossom white, bark brown and spring sky blue. Composed on the rule of thirds with the subject on a strong intersection. Bathed in warm golden-hour sunlight. The mood is serene. Keep the image free of text, lettering and logos. Framed in a tall vertical 9:16 format.
 
-CHATGPT IMAGE
-Create an image of a Kathakali dancer mid-spin, silk skirts flaring, eyes closed, set in an abandoned temple courtyard at dawn. A stylistic fusion of Mughal Miniature at 50% as the dominant style, Art Nouveau at 30% as a secondary influence and Baroque at 20% as a subtle accent, combining jewel-toned miniature painting with fine detail and ornate gilded borders; flowing organic linework, whiplash curves and ornamental floral borders; and theatrical drama, rich chiaroscuro and dynamic swirling movement. Inspired by Raja Ravi Varma and Gustav Klimt, evoking opulent academic realism, rich silks, crimson-and-gold drapery and classical Indian grace, together with shimmering gold-leaf patterning and ornate mosaic symbolism. Created with rich, buttery oil paint with luminous glazes, together with primed linen canvas with a subtle weave. Using a royal Rajasthani palette of indigo, saffron, pink and gold. Composed on the rule of thirds with the subject on a strong intersection, with the focal point isolated by a pool of light, from a low worm's-eye angle looking up. Bathed in warm golden-hour sunlight, with volumetric god rays cutting through haze, with soft Rembrandt key light sculpting the face, with thick, sculptural impasto brushwork, with gilded gold-leaf accents. The mood is majestic and dreamy. Keep the image free of text, lettering and logos. Marigold petals hang suspended in the air. Use a vertical 4:5 portrait format. Avoid text, watermark and extra fingers.
+MIDJOURNEY
+A koi dragon rising from a lotus pond, set in a misty temple garden at dawn. In the style of Ukiyo-e. Using a soft cherry-blossom palette of petal pink, blossom white, bark brown and spring sky blue. Composed on the rule of thirds with the subject on a strong intersection. Bathed in warm golden-hour sunlight. The mood is serene. Keep the image free of text, lettering and logos. --ar 9:16 --sref 2847591036 --raw --v 8.2
+
+CHATGPT
+Create an image of a koi dragon rising from a lotus pond, set in a misty temple garden at dawn. In the style of Ukiyo-e, with flat woodblock colour, elegant outlines and stylised waves. Using a soft cherry-blossom palette of petal pink, blossom white, bark brown and spring sky blue. Composed on the rule of thirds with the subject on a strong intersection. Bathed in warm golden-hour sunlight. The mood is serene. Keep the image free of text, lettering and logos. Use a tall vertical 9:16 format.
+
+GROK
+A tall vertical 9:16 image of a koi dragon rising from a lotus pond, set in a misty temple garden at dawn. In the style of Ukiyo-e, with flat woodblock colour, elegant outlines and stylised waves. Using a soft cherry-blossom palette of petal pink, blossom white, bark brown and spring sky blue. Composed on the rule of thirds with the subject on a strong intersection. Bathed in warm golden-hour sunlight. The mood is serene. Keep the image free of text, lettering and logos.
+
+FLUX
+A koi dragon rising from a lotus pond, set in a misty temple garden at dawn. In the style of Ukiyo-e, with flat woodblock colour, elegant outlines and stylised waves. The background is dominated by #3a2a2a and #f4b6c8, the main subject is rendered in #fbe4ea, with accents of #ffffff and #a8cde8. Composed on the rule of thirds with the subject on a strong intersection. Bathed in warm golden-hour sunlight. The mood is serene. Keep the image free of text, lettering and logos. Composed in a tall vertical 9:16 format.
+
+GROK IMAGINE VIDEO
+The water ripples and shimmers and mist curls and drifts low across the ground. The camera pushes in slowly. Calm, unhurried pacing, ending as the subject settles into a calm, held pose. The soundtrack carries soft water, wind chimes and a low drone.
+
+MIDJOURNEY VIDEO
+The water ripples and shimmers and mist curls and drifts low across the ground. The camera pushes in slowly. Calm, unhurried pacing, ending as the subject settles into a calm, held pose. --motion low
+
+INSTAGRAM CAPTION
+A koi dragon rising from a lotus pond, reimagined through Ukiyo-e.
+Serene, in Sakura tones.
+Which detail caught your eye first? 👇
+AI-generated with Flux 2 · art direction and curation by me.
+
+#UkiyoE #JapanArt #Sakura #Flux2
+
+X POST
+A koi dragon rising from a lotus pond, reimagined through Ukiyo-e.
+
+Serene, in Sakura tones.
+
+#AIart #UkiyoE #JapanArt

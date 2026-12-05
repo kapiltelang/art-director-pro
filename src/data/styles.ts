@@ -1,4 +1,6 @@
 import type { Option } from '../types';
+import { WORLD_STYLES } from './worldStyles';
+import { CARE_NOTE } from './regions';
 import { svg, BONE, INK, defs, lin, rad, blur, turb, circle, rect, line, path, poly, dots, strokes, rng, r1 } from '../thumbs/svg';
 
 const s = (id: string, name: string, era: string, phrase: string, inner: string, bg?: string, tags: string[] = []): Option => ({
@@ -21,7 +23,7 @@ function facets(seed: string, colors: string[], n = 14) {
   return out;
 }
 
-export const STYLES: Option[] = [
+const BASE_STYLES: Option[] = [
   s('renaissance', 'Renaissance', '15th–16th c.', 'balanced classical proportion, sfumato modelling and harmonious perspective',
     defs(lin('r', ['#6f8aa0', '#d8c9a3'])) + rect(0, 0, 100, 100, 'url(#r)') + path('M20 100 V40 A30 30 0 0 1 80 40 V100Z', '#5a3b2a', '#c9a35c', 2) + `<ellipse cx="50" cy="50" rx="11" ry="14" fill="#e3c4a0"/>` + path('M30 100 Q50 62 70 100Z', '#7a2b2b') + path('M38 40 A12 14 0 0 1 62 40', 'none', '#e8d38a', 1.5), undefined, ['classical']),
   s('baroque', 'Baroque', '17th c.', 'theatrical drama, rich chiaroscuro and dynamic swirling movement',
@@ -76,7 +78,7 @@ export const STYLES: Option[] = [
     rect(0, 0, 100, 100, '#f3e2b8') + rect(5, 5, 90, 90, 'none', 'stroke="#b8261d" stroke-width="2"') + rect(9, 9, 82, 82, 'none', 'stroke="#111" stroke-width="1.2"') + path('M24 60 Q40 30 70 44 Q84 50 76 62 Q60 72 24 60Z', '#1d6b4a', '#111', 1.5) + circle(68, 50, 3, '#fff', 'stroke="#111" stroke-width="1"') + Array.from({ length: 8 }, (_, i) => path(`M${30 + i * 5} 60 L${32 + i * 5} 70`, 'none', '#111', 1)).join('') + Array.from({ length: 6 }, (_, i) => circle(20 + i * 12, 82, 3, '#d9a21b', 'stroke="#111" stroke-width="0.8"')).join(''), '#f3e2b8', ['indian', 'folk']),
   s('bengal', 'Bengal School', 'early 20th c. India', 'soft wash-painted Bengal School lyricism with misty, muted tones',
     defs(lin('bs', ['#e9dcc4', '#c9b796', '#9fae9a'])) + rect(0, 0, 100, 100, 'url(#bs)') + `<ellipse cx="50" cy="48" rx="10" ry="12" fill="#c9a07a" opacity="0.8"/>` + path('M32 100 Q50 54 68 100Z', '#a65a4a', '', 0, 'opacity="0.7"') + path('M20 30 Q50 20 80 32', 'none', 'rgba(255,255,255,0.6)', 6), undefined, ['indian']),
-  s('byzantine', 'Byzantine Icon', '4th–15th c.', 'gilded iconographic flatness, halos and mosaic splendour',
+  s('byzantine', 'Byzantine Icon', '4th–15th c.', 'Byzantine-icon-inspired gilded flatness and mosaic splendour, with original figures rather than copies of venerated icons',
     rect(0, 0, 100, 100, '#c9a35c') + dots('bz', 60, ['#e9cf8a', '#a8823e'], 0.8, 1.6) + circle(50, 38, 18, '#f0d68a', 'stroke="#7a5a1e" stroke-width="2"') + `<ellipse cx="50" cy="40" rx="9" ry="11" fill="#c89a6a"/>` + path('M28 100 Q30 58 50 54 Q70 58 72 100Z', '#7a1f2b') + path('M44 60 L50 100 L56 60', 'none', '#1d3f8c', 4)),
   s('gothic', 'Gothic', '12th–16th c.', 'soaring pointed arches, stained-glass colour and solemn verticality',
     rect(0, 0, 100, 100, '#141220') + path('M30 96 V40 Q50 0 70 40 V96Z', '#2a2448', '#8a7ab8', 1.5) + path('M36 90 V44 Q50 14 64 44 V90Z', '#3a2f6e') + [['#c0392b', 40, 50], ['#2e86c1', 56, 56], ['#f1c40f', 48, 70], ['#27ae60', 42, 80], ['#8e44ad', 58, 76]].map(([c, x, y]) => circle(x as number, y as number, 4, c as string, 'opacity="0.85"')).join('') + line(50, 20, 50, 90, '#8a7ab8', 1)),
@@ -103,5 +105,19 @@ export const STYLES: Option[] = [
   s('watercolorillo', 'Storybook Illustration', 'contemporary', 'whimsical storybook illustration with soft textures and gentle charm',
     defs(turb('wb', 0.04, 3, 'fractalNoise', '<feColorMatrix values="0 0 0 0 0.98  0 0 0 0 0.95  0 0 0 0 0.88  0 0 0 0.35 0"/>')) + rect(0, 0, 100, 100, '#f6efe0') + rect(0, 0, 100, 100, '#000', 'filter="url(#wb)"') + path('M30 80 V54 L50 38 L70 54 V80Z', '#e0a46a', '#5a3b2a', 1.2) + poly([[26, 56], [50, 34], [74, 56]], '#c0533a') + rect(46, 64, 8, 16, '#6b4a33') + circle(78, 24, 6, '#f2c14e') + path('M0 82 Q50 74 100 84 V100 H0Z', '#9cc48a'), '#f6efe0'),
 ];
+
+const REGION_OF: Record<string, string> = {
+  ukiyoe: 'japan', mughal: 'southasia', madhubani: 'southasia', bengal: 'southasia', byzantine: 'byzantine',
+  lowpoly: 'contemporary', synthwave: 'contemporary', vaporwave: 'contemporary', cyberpunk: 'contemporary', solarpunk: 'contemporary',
+  psychedelic: 'contemporary', glitch: 'contemporary', animecel: 'contemporary', watercolorillo: 'contemporary',
+};
+for (const st of BASE_STYLES) {
+  const k = st.id.replace('style.', '');
+  st.region = REGION_OF[k] || 'western';
+  st.tags = [...(st.tags || []), st.region];
+  if (k === 'byzantine') st.care = CARE_NOTE;
+}
+
+export const STYLES: Option[] = [...BASE_STYLES, ...WORLD_STYLES];
 
 export const STYLE_INDEX: Record<string, Option> = Object.fromEntries(STYLES.map((x) => [x.id, x]));

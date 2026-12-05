@@ -10,15 +10,31 @@ export interface Option {
   /** Optional descriptive name used in sentences (artists, styles). */
   name?: string;
   tags?: string[];
+  /** Regional pack id (styles, palettes, materials). */
+  region?: string;
+  /** UI-only respect note for sacred or culturally sensitive traditions. */
+  care?: string;
+  /** Alt text for the thumbnail (UI only). */
+  alt?: string;
 }
 
-export type Engine = 'universal' | 'midjourney' | 'chatgpt' | 'grok';
+export type Engine = 'universal' | 'midjourney' | 'chatgpt' | 'grok' | 'flux';
 export type Role = 'primary' | 'secondary' | 'accent';
 
 export interface CustomEntry {
   id: string;
   text: string;
+  /** Hex colours behind a custom palette (used by Flux hex mode). */
+  hexes?: string[];
 }
+
+export type SuggestionApply =
+  | { kind: 'style' | 'material' | 'palette' | 'artist'; id: string }
+  | { kind: 'mood'; value: string }
+  | { kind: 'ad'; cat: string; id: string }
+  | { kind: 'subject'; value: string }
+  | { kind: 'aspect'; value: string }
+  | { kind: 'customColour'; value: string; hexes: string[] };
 
 export interface Suggestion {
   id: string;
@@ -26,6 +42,10 @@ export interface Suggestion {
   text: string;
   reason: string;
   status: 'pending' | 'approved' | 'rejected';
+  /** Where it came from: rule engine, image analysis or Describe paste. */
+  source?: 'rules' | 'image' | 'describe';
+  /** Structured action applied on approval (non Art-Direction suggestions). */
+  apply?: SuggestionApply;
 }
 
 export interface FusionItem {
@@ -37,9 +57,47 @@ export interface FusionItem {
   role: Role;
 }
 
+export type VideoEngine = 'mj' | 'grok' | 'veo' | 'kling' | 'runway' | 'luma' | 'hailuo' | 'seedance';
+
+export interface MotionState {
+  engine: VideoEngine;
+  moves: string[];
+  customMove: string;
+  camera: string;
+  pace: string;
+  ending: string;
+  customEnding: string;
+  sound: string;
+  crop916: boolean;
+  negatives: string;
+  mjMotion: 'low' | 'high';
+  mjRaw: boolean;
+  mjLoop: boolean;
+  mjEnd: string;
+  mjBs: number;
+  duration: number;
+  resolution: string;
+}
+
+export interface MJState {
+  version: string;
+  stylize: number;
+  chaos: number;
+  weird: number;
+  raw: boolean;
+  sref: string;
+  sw: number;
+  p: boolean;
+  pCode: string;
+  exp: number;
+  seed: string;
+  hd: boolean;
+}
+
 export interface StudioState {
   version: number;
   subject: { main: string; details: string; setting: string };
+  motifs: string[];
   artDirection: Record<string, string[]>;
   adCustom: Record<string, CustomEntry[]>;
   suggestions: Suggestion[];
@@ -60,7 +118,13 @@ export interface StudioState {
     negatives: string[];
     negativeText: string;
     additional: string;
-    mj: { version: string; stylize: number; chaos: number; weird: number; raw: boolean };
+    tile: boolean;
+    safeZone: boolean;
+    chatgptBrief: boolean;
+    mj: MJState;
   };
+  motion: MotionState;
+  social: { hashtags: string[]; customTags: string; igNote: string; xNote: string; disclosure: boolean; credit: boolean };
+  seriesId: string;
   ui: { tab: string };
 }

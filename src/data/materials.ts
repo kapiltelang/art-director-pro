@@ -1,12 +1,13 @@
 import type { Option } from '../types';
 import { svg, BONE, INK, defs, lin, rad, blur, turb, circle, rect, line, path, poly, dots, strokes, rng, r1 } from '../thumbs/svg';
 
-const m = (id: string, label: string, group: string, phrase: string, inner: string, bg?: string): Option => ({
+const m = (id: string, label: string, group: string, phrase: string, inner: string, bg?: string, region?: string): Option => ({
   id: `mat.${id}`,
   label,
   phrase,
   hint: group,
-  tags: [group.toLowerCase()],
+  region,
+  tags: [group.toLowerCase(), ...(region ? [region] : [])],
   thumb: svg(`mt${id}`, inner, bg),
 });
 
@@ -81,6 +82,49 @@ export const MATERIALS: Option[] = [
     rect(0, 0, 100, 100, '#111') + [[[0, 0], [50, 0], [40, 40], [0, 30]], [[50, 0], [100, 0], [100, 36], [40, 40]], [[0, 30], [40, 40], [30, 100], [0, 100]], [[40, 40], [100, 36], [100, 100], [70, 70]], [[40, 40], [70, 70], [100, 100], [30, 100]]].map((p, i) => poly(p, ['#c0392b', '#2e86c1', '#f1c40f', '#27ae60', '#8e44ad'][i], 'stroke="#111" stroke-width="3" opacity="0.92"')).join('') + circle(48, 52, 10, '#f39c12', 'stroke="#111" stroke-width="3"')),
   m('embroidery', 'Embroidery', 'Craft', 'hand embroidery with satin-stitch thread texture',
     rect(0, 0, 100, 100, '#e8e0d0') + circle(50, 50, 40, 'none', 'stroke="#a8784a" stroke-width="5"') + Array.from({ length: 22 }, (_, i) => line(36 + i * 1.3, 34 + Math.abs(11 - i) * 0.9, 36 + i * 1.3, 66 - Math.abs(11 - i) * 0.9, i % 2 ? '#c0392b' : '#e05a4a', 1.2)).join('') + Array.from({ length: 10 }, (_, i) => line(50 + i * 2, 66, 54 + i * 2, 82, '#2a7a4a', 1.2)).join(''), '#e8e0d0'),
+  // ---------- Heritage & regional materials ----------
+  m('goldleaf', 'Gold Leaf', 'Heritage', 'burnished gold leaf gilding with a soft metallic glow',
+    defs(lin('gl', ['#8a6a1e', '#f2d68a', '#b8892a', '#f7e3a0'], 1, 1)) + rect(0, 0, 100, 100, 'url(#gl)') + [[10, 12], [46, 8], [20, 50], [58, 44], [12, 80], [52, 82]].map(([x, y], i) => rect(x, y, 34, 32, 'none', `stroke="rgba(90,60,10,0.35)" stroke-width="0.8" transform="rotate(${i * 3 - 6} ${x + 17} ${y + 16})"`)).join('') + path('M18 30 L30 26', 'none', '#fff6d0', 2), '#b8892a', 'southasia'),
+  m('pigments', 'Natural Mineral Pigments', 'Heritage', 'hand-ground natural mineral and earth pigments with a soft, chalky depth',
+    rect(0, 0, 100, 100, '#e9e0cc') + [[26, 30, '#a3201c'], [62, 26, '#d9a21b'], [40, 64, '#1d5a8a'], [76, 66, '#3a7a3a']].map(([x, y, c]) => circle(x as number, y as number, 14, c as string) + dots('pg' + x, 14, [c as string], 0.4, 1, [(x as number) - 18, (y as number) + 8, 36, 10], 0.7)).join(''), '#e9e0cc'),
+  m('palmleaf', 'Palm-Leaf Manuscript', 'Heritage', 'incised palm-leaf manuscript with fine stylus lines darkened by soot',
+    rect(0, 0, 100, 100, '#3a2a1a') + [16, 40, 64].map((y) => rect(6, y, 88, 18, '#d9b878', 'rx="9"') + Array.from({ length: 3 }, (_, k) => path(`M14 ${y + 5 + k * 4} Q30 ${y + 3 + k * 4} 50 ${y + 5 + k * 4} T86 ${y + 5 + k * 4}`, 'none', '#3a2a1a', 0.7)).join('') + circle(50, y + 9, 1.8, '#3a2a1a')).join(''), '#3a2a1a', 'southasia'),
+  m('clothscroll', 'Painted Cloth Scroll', 'Heritage', 'painted cotton cloth scroll with a chalk-primed ground and soft fabric weave',
+    rect(0, 0, 100, 100, '#5a3a22') + rect(12, 6, 76, 88, '#efe2c4') + Array.from({ length: 20 }, (_, i) => line(12, 8 + i * 4.4, 88, 8 + i * 4.4, 'rgba(120,90,50,0.18)', 0.6)).join('') + rect(8, 4, 84, 5, '#8a5a2a', 'rx="2"') + rect(8, 91, 84, 5, '#8a5a2a', 'rx="2"') + circle(50, 46, 16, '#b8261d', 'opacity="0.8"'), '#5a3a22', 'southasia'),
+  m('silk', 'Silk Scroll', 'Heritage', 'painting on mounted silk with a fine sheen and brocade borders',
+    rect(0, 0, 100, 100, '#3a5a5a') + rect(20, 4, 60, 92, '#c9a35c') + rect(24, 12, 52, 76, '#efe7d4') + strokes('slk', 50, ['rgba(255,255,255,0.35)'], 20, 0.5, () => 0.15, [24, 12, 52, 76]) + path('M30 70 Q40 40 50 52 T70 30', 'none', '#2a2a2a', 1.6) + rect(16, 2, 68, 4, '#2a1a10'), '#3a5a5a', 'china'),
+  m('xuan', 'Xuan Rice Paper', 'Heritage', 'absorbent xuan rice paper where ink feathers and bleeds softly',
+    defs(blur('xu', 2.2)) + rect(0, 0, 100, 100, '#f5f1e6') + `<g filter="url(#xu)">${path('M14 70 Q40 30 86 40', 'none', '#222', 7)}${circle(30, 34, 8, '#222', 'opacity="0.5"')}</g>` + strokes('xf', 40, ['rgba(160,140,110,0.25)'], 6, 0.4, (x, y) => x * y), '#f5f1e6', 'china'),
+  m('urushi', 'Urushi Lacquer', 'Heritage', 'deep glossy urushi lacquer with maki-e gold sprinkled detail',
+    defs(lin('ur', ['#2a0806', '#0d0202'])) + rect(0, 0, 100, 100, 'url(#ur)') + path('M0 70 Q30 50 60 64 T100 56', 'none', '#d4a537', 2) + dots('mk', 70, ['#d4a537', '#f2d68a'], 0.3, 0.9, [0, 58, 100, 30]) + path('M10 10 Q50 0 90 14', 'none', 'rgba(255,255,255,0.25)', 6), '#0d0202', 'japan'),
+  m('mudcloth', 'Mud-Dyed Cloth', 'Heritage', 'hand-woven cotton dyed with fermented mud, with soft irregular hand-drawn lines',
+    rect(0, 0, 100, 100, '#4a3020') + Array.from({ length: 8 }, (_, i) => rect(i * 12.5, 0, 0.6, 100, 'rgba(0,0,0,0.25)')).join('') + [25, 55, 85].map((y) => path(`M4 ${y} Q25 ${y - 4} 50 ${y} T96 ${y}`, 'none', '#e9dcc0', 2)).join('') + [40, 70].map((y) => Array.from({ length: 8 }, (_, i) => circle(8 + i * 12, y, 1.8, '#e9dcc0')).join('')).join(''), '#4a3020', 'africa'),
+  m('beadwork', 'Glass Beadwork', 'Heritage', 'dense glass-bead embroidery with tiny glossy highlights',
+    rect(0, 0, 100, 100, '#111') + Array.from({ length: 100 }, (_, i) => { const x = (i % 10) * 10 + 5, y = Math.floor(i / 10) * 10 + 5; const d = Math.abs(x - 50) + Math.abs(y - 50); return circle(x, y, 4.2, ['#e63946', '#f2c230', '#2a9d8f', '#1d3f8c', '#f7f4ec'][Math.floor(d / 12) % 5]) + circle(x - 1.4, y - 1.4, 1, 'rgba(255,255,255,0.6)'); }).join(''), '#111'),
+  m('yarnpainting', 'Yarn Painting', 'Heritage', 'yarn pressed into beeswax in tight vivid concentric outlines',
+    rect(0, 0, 100, 100, '#111') + Array.from({ length: 9 }, (_, i) => path(`M${8 + i * 4} 100 Q${8 + i * 4} ${30 + i * 2} 50 ${20 + i * 4} Q${92 - i * 4} ${30 + i * 2} ${92 - i * 4} 100`, 'none', ['#ff006e', '#ffbe0b', '#3a86ff', '#00f5d4', '#fb5607'][i % 5], 3.6)).join(''), '#111'),
+  m('amate', 'Amate Bark Paper', 'Heritage', 'handmade amate bark paper with fibrous, mottled brown texture',
+    rect(0, 0, 100, 100, '#8a6a4a') + strokes('am', 160, ['#6a4a2a', '#a8865e', '#5a3a1a'], 14, 1.2, (x, y) => Math.sin(x / 9 + y / 13) * 1.4, [0, 0, 100, 100], 0.8) + path('M30 70 Q50 30 70 70', 'none', '#ffbe0b', 3) + circle(50, 46, 6, '#e4007c'), '#8a6a4a', 'mexico'),
+  m('cuttissue', 'Cut Tissue Paper', 'Heritage', 'translucent cut tissue paper with glowing light passing through the cut-outs',
+    rect(0, 0, 100, 100, '#ffe9a0') + rect(8, 10, 84, 74, '#e4007c', 'opacity="0.85"') + Array.from({ length: 12 }, (_, i) => circle(20 + (i % 4) * 20, 26 + Math.floor(i / 4) * 20, 5 + (i % 2) * 2, '#ffe9a0')).join('') + path('M8 84 L18 92 L28 84 L38 92 L48 84 L58 92 L68 84 L78 92 L92 84', 'none', '#e4007c', 3), '#ffe9a0', 'mexico'),
+  m('alpaca', 'Hand-Loomed Wool', 'Heritage', 'hand-loomed alpaca and sheep wool with a soft, visible weave',
+    rect(0, 0, 100, 100, '#a3201c') + Array.from({ length: 25 }, (_, i) => rect(0, i * 4, 100, 2, i % 5 === 0 ? '#f2c230' : 'rgba(0,0,0,0.18)')).join('') + Array.from({ length: 25 }, (_, i) => rect(i * 4, 0, 1.2, 100, 'rgba(255,255,255,0.12)')).join('') + poly([[50, 30], [66, 50], [50, 70], [34, 50]], '#111', 'stroke="#f2c230" stroke-width="2"'), '#a3201c', 'andes'),
+  m('barkcloth', 'Barkcloth', 'Heritage', 'beaten barkcloth with stencilled earth-pigment patterns',
+    rect(0, 0, 100, 100, '#d9b98a') + strokes('bc', 90, ['rgba(120,80,40,0.3)'], 18, 0.8, () => 0.05) + [30, 70].map((y) => Array.from({ length: 6 }, (_, i) => poly([[i * 18, y], [i * 18 + 9, y - 9], [i * 18 + 18, y]], '#4a2a14')).join('')).join(''), '#d9b98a', 'oceania'),
+  m('gessopanel', 'Tempera on Gesso Panel', 'Heritage', 'egg tempera on a gessoed wooden panel with gilded ground and crackled varnish',
+    rect(0, 0, 100, 100, '#5a3a1a') + rect(8, 8, 84, 84, '#d4a537') + rect(16, 16, 68, 68, '#7a1f2b') + circle(50, 40, 14, '#e9c890') + strokes('cr', 40, ['rgba(40,20,0,0.35)'], 10, 0.4, (x, y) => (x + y) / 10, [8, 8, 84, 84]), '#5a3a1a', 'byzantine'),
+  m('lacquerbox', 'Black Lacquer Miniature', 'Heritage', 'jewel-bright tempera on black papier-mâché lacquer with fine gold filigree',
+    rect(0, 0, 100, 100, '#0d0c10') + `<ellipse cx="50" cy="50" rx="38" ry="30" fill="none" stroke="#d4a537" stroke-width="1"/>` + path('M24 60 Q50 30 76 60', 'none', '#c8302e', 3) + dots('lq', 40, ['#d4a537'], 0.3, 0.7, [14, 22, 72, 56]) + circle(50, 46, 6, '#2a7a5a'), '#0d0c10', 'russia'),
+  m('cobaltglaze', 'Cobalt Glaze Porcelain', 'Heritage', 'hand-painted cobalt glaze on glossy white porcelain',
+    defs(rad('cg', ['#ffffff', '#e4e8f2'])) + rect(0, 0, 100, 100, 'url(#cg)') + circle(50, 50, 36, 'none', 'stroke="#1d3f8c" stroke-width="3"') + path('M30 60 Q40 30 50 50 T70 40', 'none', '#1d3f8c', 4) + path('M24 24 Q34 14 44 22', 'none', 'rgba(255,255,255,0.9)', 4), '#ffffff'),
+  m('batikwax', 'Batik Wax Resist', 'Heritage', 'wax-resist dyed cotton with fine crackle veins through the colour',
+    rect(0, 0, 100, 100, '#c9934a') + rect(0, 0, 100, 100, '#1a2a4a', 'opacity="0.0"') + [20, 50, 80].map((x) => circle(x, 50, 14, '#1a2a4a')).join('') + strokes('bw', 60, ['rgba(30,20,10,0.55)'], 12, 0.4, (x, y) => Math.sin(x * y), [0, 0, 100, 100]), '#c9934a', 'seasia'),
+  m('carvedwood', 'Carved Wood Relief', 'Heritage', 'deep-carved wood relief with chisel marks and warm oiled grain',
+    rect(0, 0, 100, 100, '#7a4a22') + Array.from({ length: 14 }, (_, i) => path(`M0 ${i * 7.5} Q50 ${i * 7.5 + 4} 100 ${i * 7.5}`, 'none', 'rgba(40,20,5,0.3)', 0.8)).join('') + [30, 22, 14, 6].map((r, i) => circle(50, 50, r, 'none', `stroke="${i % 2 ? '#a8723a' : '#3a2008'}" stroke-width="4"`)).join('') + path('M20 80 Q50 60 80 80', 'none', '#3a2008', 5), '#7a4a22'),
+  m('vellum', 'Illuminated Vellum', 'Heritage', 'illuminated vellum with ground-pigment colour and raised gold',
+    rect(0, 0, 100, 100, '#efe2c4') + rect(12, 12, 34, 34, '#1d3f8c') + rect(16, 16, 26, 26, 'none', 'stroke="#d4a537" stroke-width="2"') + circle(29, 29, 7, '#c8302e') + Array.from({ length: 8 }, (_, i) => line(52, 18 + i * 5, 88, 18 + i * 5, '#3a2a1a', 1)).join('') + Array.from({ length: 6 }, (_, i) => line(12, 56 + i * 6, 88, 56 + i * 6, '#3a2a1a', 1)).join(''), '#efe2c4', 'nordic'),
+  m('thangkacotton', 'Mineral Paint on Cotton', 'Heritage', 'mineral pigments on primed cotton, burnished smooth, with fine gold line',
+    rect(0, 0, 100, 100, '#7a1f1a') + rect(14, 8, 72, 84, '#e9e0cc') + [[34, 40, '#1e5a6a'], [60, 52, '#2a7a5a'], [44, 70, '#a3201c']].map(([x, y, c]) => circle(x as number, y as number, 12, c as string, 'opacity="0.85"')).join('') + path('M20 30 Q50 18 80 30', 'none', '#d4a537', 1.2), '#7a1f1a', 'himalaya'),
 ];
 
 export const MATERIAL_INDEX: Record<string, Option> = Object.fromEntries(MATERIALS.map((x) => [x.id, x]));

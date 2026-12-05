@@ -23,3 +23,22 @@ test('single-file HTML works offline from file:// with zero network requests', a
   expect(external).toEqual([]);
   expect(errors).toEqual([]);
 });
+
+test('single-file HTML: deep analysis loads transformers.js from the CDN on tap (online)', async ({ page }) => {
+  test.skip(!existsSync(file) || !!process.env.SKIP_MODEL, 'needs dist-single and network');
+  test.setTimeout(300_000);
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  const external: string[] = [];
+  page.on('request', (r) => { if (/^https?:/.test(r.url())) external.push(new URL(r.url()).host); });
+  await page.goto(pathToFileURL(file).href);
+  await page.getByTestId('tab-analyse').click();
+  await page.getByTestId('analyse-file').setInputFiles('tests/fixtures/wave.jpg');
+  await expect(page.getByTestId('swatch-item').first()).toBeVisible();
+  expect(external).toEqual([]); // nothing downloaded until the user taps Deep analyse
+  await page.getByTestId('deep-analyse').click();
+  await expect(page.getByTestId('vision-results')).toBeVisible({ timeout: 240_000 });
+  await expect(page.getByTestId('vision-style').locator('li').first()).toContainText('Ukiyo-e');
+  expect(external).toContain('cdn.jsdelivr.net');
+  expect(errors).toEqual([]);
+});

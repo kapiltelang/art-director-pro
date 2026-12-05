@@ -1,12 +1,14 @@
 import type { StudioState } from '../types';
+import { DEFAULT_ASPECT, MJ_DEFAULT_VERSION, MJ_VERSIONS } from '../data/promptOptions';
 
 export const STORAGE_KEY = 'artDirectorPro.state.v1';
-export const STATE_VERSION = 1;
+export const STATE_VERSION = 2;
 
 export function defaultState(): StudioState {
   return {
     version: STATE_VERSION,
     subject: { main: '', details: '', setting: '' },
+    motifs: [],
     artDirection: {},
     adCustom: {},
     suggestions: [],
@@ -21,14 +23,23 @@ export function defaultState(): StudioState {
     fusion: { items: [], finalized: false, mode: 'equal' },
     prompt: {
       engine: 'universal',
-      aspect: '4:5',
+      aspect: DEFAULT_ASPECT,
       moods: [],
       customMood: '',
       negatives: [],
       negativeText: '',
       additional: '',
-      mj: { version: '7', stylize: 100, chaos: 0, weird: 0, raw: false },
+      tile: false,
+      safeZone: false,
+      chatgptBrief: false,
+      mj: { version: MJ_DEFAULT_VERSION, stylize: 100, chaos: 0, weird: 0, raw: false, sref: '', sw: 100, p: false, pCode: '', exp: 0, seed: '', hd: false },
     },
+    motion: {
+      engine: 'mj', moves: [], customMove: '', camera: 'static', pace: 'slow', ending: '', customEnding: '', sound: '', crop916: true, negatives: '',
+      mjMotion: 'low', mjRaw: false, mjLoop: false, mjEnd: '', mjBs: 4, duration: 6, resolution: '720p',
+    },
+    social: { hashtags: [], customTags: '', igNote: '', xNote: '', disclosure: true, credit: true },
+    seriesId: '',
     ui: { tab: 'subject' },
   };
 }
@@ -54,6 +65,8 @@ export function mergeState(saved: unknown): StudioState {
     return typeof s === typeof b ? s : b;
   };
   const st = merge(base, saved) as StudioState;
+  // v1 → v2 migration: retired Midjourney versions move to the current default.
+  if (!MJ_VERSIONS.some((v) => v.id === st.prompt.mj.version)) st.prompt.mj.version = MJ_DEFAULT_VERSION;
   st.version = STATE_VERSION;
   return st;
 }

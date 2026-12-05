@@ -2,28 +2,50 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import type { StudioState } from './types';
 import { defaultState, loadState, saveState } from './lib/state';
 import { buildPrompt } from './lib/prompt';
+import { addHistory, loadLibrary, saveLibrary, type Library } from './lib/library';
+import { loadSettings, saveSettings, type Settings } from './lib/settings';
+import { translate } from './i18n';
 
 interface Ctx {
   state: StudioState;
   /** Immutable update: the recipe receives a deep copy it may mutate. */
   update: (recipe: (draft: StudioState) => void) => void;
   replace: (next: StudioState) => void;
+  /** Clears the current studio only; the current work is saved to History first. Library is untouched. */
   reset: () => void;
   prompt: string;
   toast: (msg: string) => void;
   toastMsg: string;
+  lib: Library;
+  setLib: (fn: (l: Library) => Library) => void;
+  /** Save the current prompt to History now (copy, share, export). */
+  remember: () => void;
+  settings: Settings;
+  setSettings: (patch: Partial<Settings>) => void;
+  t: (key: string) => string;
 }
 
 const StudioContext = createContext<Ctx | null>(null);
+export const HISTORY_DEBOUNCE_MS = 4000;
 
 export function StudioProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState<StudioState>(() => loadState());
+  const [lib, setLibState] = useState<Library>(() => loadLibrary());
+  const [settings, setSettingsState] = useState<Settings>(() => loadSettings());
   const [toastMsg, setToastMsg] = useState('');
   const timer = useRef<number | undefined>(undefined);
+  const stateRef = useRef(state);
+  stateRef.current = state;
 
+  useEffect(() => { saveState(state); }, [state]);
+  useEffect(() => { saveLibrary(lib); }, [lib]);
   useEffect(() => {
-    saveState(state);
-  }, [state]);
+    saveSettings(settings);
+    const root = document.documentElement;
+    root.classList.toggle('large-text', settings.largeText);
+    root.classList.toggle('high-contrast', settings.highContrast);
+    root.lang = settings.lang === 'en' ? 'en' : settings.lang;
+  }, [settings]);
 
   const update = useCallback((recipe: (d: StudioState) => void) => {
     setState((prev) => {
@@ -33,18 +55,41 @@ export function StudioProvider({ children }: { children: ReactNode }) {
     });
   }, []);
 
+  const setLib = useCallback((fn: (l: Library) => Library) => setLibState((l) => fn(l)), []);
+  const remember = useCallback(() => {
+    const s = stateRef.current;
+    setLibState((l) => addHistory(l, s, buildPrompt(s)));
+  }, []);
+
   const replace = useCallback((next: StudioState) => setState(next), []);
-  const reset = useCallback(() => setState({ ...defaultState(), ui: { tab: 'subject' } }), []);
+  const reset = useCallback(() => {
+    const s = stateRef.current;
+    setLibState((l) => addHistory(l, s, buildPrompt(s)));
+    setState({ ...defaultState(), prompt: { ...defaultState().prompt, engine: s.prompt.engine }, ui: { tab: 'subject' } });
+  }, []);
 
   const toast = useCallback((msg: string) => {
     setToastMsg(msg);
     window.clearTimeout(timer.current);
-    timer.current = window.setTimeout(() => setToastMsg(''), 2200);
+    timer.current = window.setTimeout(() => setToastMsg(''), 2400);
   }, []);
 
   const prompt = useMemo(() => buildPrompt(state), [state]);
 
-  const value = useMemo(() => ({ state, update, replace, reset, prompt, toast, toastMsg }), [state, update, replace, reset, prompt, toast, toastMsg]);
+  // Auto-save prompts to History a few seconds after they stop changing.
+  useEffect(() => {
+    if (!prompt) return;
+    const id = window.setTimeout(() => setLibState((l) => addHistory(l, stateRef.current, prompt)), HISTORY_DEBOUNCE_MS);
+    return () => window.clearTimeout(id);
+  }, [prompt]);
+
+  const setSettings = useCallback((patch: Partial<Settings>) => setSettingsState((s) => ({ ...s, ...patch })), []);
+  const t = useCallback((key: string) => translate(settings.lang, key), [settings.lang]);
+
+  const value = useMemo(
+    () => ({ state, update, replace, reset, prompt, toast, toastMsg, lib, setLib, remember, settings, setSettings, t }),
+    [state, update, replace, reset, prompt, toast, toastMsg, lib, setLib, remember, settings, setSettings, t],
+  );
   return <StudioContext.Provider value={value}>{children}</StudioContext.Provider>;
 }
 

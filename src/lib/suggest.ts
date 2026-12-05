@@ -38,6 +38,26 @@ const RULES: Rule[] = [
   { test: (c) => c.styles.some((s) => /surrealism|dali|magritte/.test(s)), category: 'storytelling', text: 'with one impossible detail that quietly breaks reality', reason: 'Surrealism hinges on a single uncanny twist.' },
   { test: (c) => c.styles.some((s) => /cyberpunk|synthwave|vaporwave|glitch/.test(s)), category: 'lighting', text: 'with saturated neon rim lighting against deep shadow', reason: 'Neon light is core to retro-futurist styles.' },
   { test: (c) => c.styles.some((s) => /mughal|madhubani|bengal/.test(s)), category: 'finish', text: 'with fine gold detailing and ornamental border work', reason: 'Indian miniature and folk traditions use rich borders.' },
+  // Richer subject rules
+  { test: (c) => has(c.text, ['food', 'dish', 'tea', 'coffee', 'cake', 'fruit', 'market']), category: 'lighting', text: 'with appetising soft window light and gentle highlights', reason: 'Food and markets look best in soft side light.' },
+  { test: (c) => has(c.text, ['dancer', 'dance', 'leap', 'running', 'motion', 'jump']), category: 'flow', text: 'with a sweeping gesture line that carries the movement through the frame', reason: 'Movement needs one clear line of action.' },
+  { test: (c) => has(c.text, ['child', 'grandmother', 'family', 'mother', 'father', 'friends']), category: 'intention', text: 'capturing an intimate, tender moment between people', reason: 'Human connection is the story here.' },
+  { test: (c) => has(c.text, ['brain', 'neuron', 'synapse', 'mind', 'consciousness', 'dna', 'cell']), category: 'storytelling', text: 'visualising the invisible inner world as a luminous landscape', reason: 'Scientific subjects become art when the unseen is made visible.' },
+  { test: (c) => has(c.text, ['brain', 'neuron', 'synapse', 'mind']), category: 'lighting', text: 'with bioluminescent pulses travelling along fine filaments', reason: 'Neural imagery reads best as light in motion.' },
+  { test: (c) => has(c.text, ['night', 'moon', 'stars', 'midnight', 'lantern']), category: 'lighting', text: 'with cool moonlight balanced by small warm practical lights', reason: 'Night scenes need a warm/cool contrast to read.' },
+  { test: (c) => has(c.text, ['rain', 'monsoon', 'storm', 'snow', 'fog', 'mist']), category: 'texture', text: 'with tactile weather: beading droplets, drifting mist and wet reflections', reason: 'Weather adds atmosphere and texture.' },
+  { test: (c) => has(c.text, ['temple', 'cathedral', 'mosque', 'shrine', 'monastery', 'palace']), category: 'perspective', text: 'seen from a respectful low angle that emphasises the architecture’s scale', reason: 'Monumental architecture benefits from a low, steady viewpoint.' },
+  { test: (c) => has(c.text, ['product', 'bottle', 'watch', 'shoe', 'perfume', 'phone']), category: 'constraints', text: 'with the product perfectly in focus and true to its real colours', reason: 'Product images must stay accurate.' },
+  { test: (c) => has(c.text, ['reel', 'story', 'vertical', 'instagram', 'tiktok', 'short']), category: 'constraints', text: 'with the key subject in the central safe zone of a vertical frame', reason: 'Reels UI covers the top and bottom of the frame.' },
+  // World-tradition rules
+  { test: (c) => c.styles.some((s) => /sumie|shanshui|newink|xuan/.test(s)), category: 'space', text: 'with generous empty paper space that lets the ink breathe', reason: 'Ink traditions treat emptiness as part of the composition.' },
+  { test: (c) => c.styles.some((s) => /persianmini|pahari|rajput|mughal/.test(s)), category: 'perspective', text: 'with a high, tilted bird’s-eye viewpoint that shows several spaces at once', reason: 'Miniature painting traditions stack space vertically.' },
+  { test: (c) => c.styles.some((s) => /islamicgeo|iznik|dancheong|celtic|kente|andean|ndebele/.test(s)), category: 'composition', text: 'with rigorous radial and mirror symmetry', reason: 'Pattern traditions are built on symmetry.' },
+  { test: (c) => c.styles.some((s) => /aboriginaldot|huichol|gond/.test(s)), category: 'texture', text: 'with surfaces built entirely from tiny dots and fine repeated marks', reason: 'These traditions build form from repeated marks.' },
+  { test: (c) => c.styles.some((s) => /tanjore|thai|khokhloma|palekh|byzantine|rinpa|nihonga/.test(s)), category: 'finish', text: 'with luminous gold-leaf highlights catching the light', reason: 'Gold is central to these traditions.' },
+  { test: (c) => c.styles.some((s) => /muralism|streetart|keralamural/.test(s)), category: 'space', text: 'with monumental mural scale and figures filling the wall', reason: 'Mural traditions work at architectural scale.' },
+  { test: (c) => c.styles.some((s) => /warli|ledger|wayang|jianzhi|papelpicado/.test(s)), category: 'finish', text: 'with crisp flat silhouettes and no photographic shading', reason: 'These styles rely on silhouette and flatness.' },
+  { test: (c) => c.styles.some((s) => /ukiyoe|minhwa|tingatinga|alebrije/.test(s)), category: 'intention', text: 'with a sense of playful storytelling and charm', reason: 'Folk and popular print traditions are full of wit.' },
   { test: (c) => c.materials.some((m) => /watercolor|sumi|washi/.test(m)), category: 'texture', text: 'with soft pigment blooms and visible paper tooth', reason: 'Wet media show their paper.' },
   { test: (c) => c.materials.some((m) => /oil|impasto|acrylic/.test(m)), category: 'texture', text: 'with confident visible brushwork and layered glazes', reason: 'Paint media look best with visible strokes.' },
   { test: (c) => c.materials.some((m) => /film35|medium|longexp|macro/.test(m)), category: 'finish', text: 'with authentic photographic depth of field and subtle lens character', reason: 'Photographic media need lens realism.' },
@@ -55,7 +75,7 @@ const FALLBACKS: Omit<Rule, 'test'>[] = [
   { category: 'storytelling', text: 'suggesting a story that continues beyond the frame', reason: 'Open narratives invite viewers to linger.' },
 ];
 
-export function generateSuggestions(state: StudioState, max = 5): Suggestion[] {
+export function generateSuggestions(state: StudioState, max = 6): Suggestion[] {
   const text = [state.subject.main, state.subject.details, state.subject.setting].join(' ');
   const styles = [...state.styles, ...state.artists, ...state.fusion.items.map((f) => f.id)].map((s) => s.replace(/^(style|artist)\./, ''));
   const ctx = {
@@ -71,8 +91,27 @@ export function generateSuggestions(state: StudioState, max = 5): Suggestion[] {
   for (const r of pool) {
     const k = r.text.toLowerCase();
     if (existing.has(k) || active.has(k) || out.some((o) => o.text.toLowerCase() === k)) continue;
-    out.push({ id: uid('sug'), category: r.category, text: r.text, reason: r.reason, status: 'pending' });
+    out.push({ id: uid('sug'), category: r.category, text: r.text, reason: r.reason, status: 'pending', source: 'rules' });
     if (out.length >= max) break;
   }
   return out;
 }
+
+/** Apply an approved structured suggestion (style, palette, mood …) to the studio. */
+export function applySuggestion(d: StudioState, s: Suggestion) {
+  const a = s.apply;
+  if (!a) return;
+  const addTo = (list: string[], id: string) => (list.includes(id) ? list : [...list, id]);
+  switch (a.kind) {
+    case 'style': d.styles = addTo(d.styles, a.id); break;
+    case 'material': d.materials = addTo(d.materials, a.id); break;
+    case 'palette': d.colours = addTo(d.colours, a.id); break;
+    case 'artist': d.artists = addTo(d.artists, a.id); break;
+    case 'mood': d.prompt.moods = addTo(d.prompt.moods, a.value); break;
+    case 'ad': d.artDirection[a.cat] = addTo(d.artDirection[a.cat] || [], a.id); break;
+    case 'subject': if (!d.subject.main.trim()) d.subject.main = a.value; else d.subject.details = d.subject.details.trim() ? `${d.subject.details}, ${a.value}` : a.value; break;
+    case 'aspect': d.prompt.aspect = a.value; break;
+    case 'customColour': if (!d.customColours.some((c) => c.text === a.value)) d.customColours.push({ id: uid('p'), text: a.value, hexes: a.hexes }); break;
+  }
+}
+

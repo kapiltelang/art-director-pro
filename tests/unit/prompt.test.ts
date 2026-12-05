@@ -7,9 +7,11 @@ import { ARTISTS } from '../../src/data/artists';
 import { STYLES } from '../../src/data/styles';
 import { MATERIALS } from '../../src/data/materials';
 import { PALETTES } from '../../src/data/colours';
+import { MOTIFS } from '../../src/data/motifs';
+import { ALL_PRESETS, applyPreset } from '../../src/data/presets';
 import type { Engine } from '../../src/types';
 
-const ENGINES: Engine[] = ['universal', 'midjourney', 'chatgpt', 'grok'];
+const ENGINES: Engine[] = ['universal', 'midjourney', 'chatgpt', 'grok', 'flux'];
 
 describe('buildPrompt: empty and minimal states', () => {
   it('returns an empty string when nothing is selected (no dangling parameters)', () => {
@@ -18,12 +20,20 @@ describe('buildPrompt: empty and minimal states', () => {
   it('subject only produces one clean sentence per engine', () => {
     const s = defaultState();
     s.subject.main = 'a red fox in fresh snow';
+    s.prompt.aspect = '4:5';
     const all = buildAll(s);
     expect(all.universal).toBe('A red fox in fresh snow. Framed in a vertical 4:5 portrait format.');
-    expect(all.midjourney).toBe('A red fox in fresh snow. --ar 4:5 --v 7');
+    expect(all.midjourney).toBe('A red fox in fresh snow. --ar 4:5 --v 8.2');
     expect(all.chatgpt).toBe('Create an image of a red fox in fresh snow. Use a vertical 4:5 portrait format.');
     expect(all.grok).toBe('A vertical 4:5 portrait image of a red fox in fresh snow.');
-    Object.values(all).forEach(assertClean);
+    expect(all.flux).toBe('A red fox in fresh snow. Composed in a vertical 4:5 portrait format.');
+    Object.values(all).forEach((p) => assertClean(p));
+  });
+  it('defaults to a 9:16 reel frame and Midjourney V8.2', () => {
+    const s = defaultState();
+    s.subject.main = 'a red fox';
+    expect(buildPrompt(s, 'midjourney')).toBe('A red fox. --ar 9:16 --v 8.2');
+    expect(buildPrompt(s, 'grok')).toBe('A tall vertical 9:16 image of a red fox.');
   });
   it('whitespace-only fields are treated as empty', () => {
     const s = defaultState();
@@ -40,6 +50,16 @@ describe('buildPrompt: full sample selection', () => {
   const all = buildAll(s);
   it.each(ENGINES)('%s output is clean (no labels, headings, empty fields)', (e) => {
     assertClean(all[e]);
+  });
+  it('ChatGPT structured brief is label-free paragraphs', () => {
+    const t = sampleState();
+    t.prompt.chatgptBrief = true;
+    const b = buildPrompt(t, 'chatgpt');
+    const paras = b.split('\n\n');
+    expect(paras.length).toBeGreaterThanOrEqual(4);
+    paras.forEach((p) => assertClean(p));
+    expect(paras[0].startsWith('Create an image of a Kathakali dancer')).toBe(true);
+    expect(b).toContain('Avoid text, watermark and extra fingers.');
   });
   it('includes every selection in natural language', () => {
     const u = all.universal;
@@ -60,9 +80,15 @@ describe('buildPrompt: full sample selection', () => {
   });
   it('Midjourney: parameters at the end, --no for negatives, no "Avoid" sentence', () => {
     const mj = all.midjourney;
-    expect(mj).toMatch(/ --ar 4:5 --v 7 --no text, watermark, extra fingers$/);
+    expect(mj).toMatch(/ --ar 4:5 --v 8.2 --no text, watermark, extra fingers$/);
     expect(mj).not.toMatch(/Avoid/);
     expect(mj).not.toMatch(/Framed in/);
+  });
+  it('Flux: positive rewrites instead of negatives and hex values tied to parts of the scene', () => {
+    const f = all.flux;
+    expect(f).not.toMatch(/--\w|Avoid|\bno\b/);
+    expect(f).toContain('Rendered with clean surfaces free of lettering, a clean, unmarked image and anatomically correct hands with five fingers each.');
+    expect(f).toMatch(/The background is dominated by #1a237e and #e65100, the main subject is rendered in #ec407a, with accents of #ffb300 and #fff3e0\./);
   });
   it('ChatGPT / Grok / Universal: no -- parameters, negatives as an Avoid sentence, aspect in words', () => {
     for (const e of ['chatgpt', 'grok', 'universal'] as Engine[]) {
@@ -82,13 +108,13 @@ describe('buildPrompt: full sample selection', () => {
   });
   it('MJ optional params appear only when changed', () => {
     const t = sampleState();
-    t.prompt.mj = { version: 'niji 6', stylize: 400, chaos: 15, weird: 0, raw: true };
+    t.prompt.mj = { ...t.prompt.mj, version: 'niji 7', stylize: 400, chaos: 15, weird: 0, raw: true };
     const mj = buildPrompt(t, 'midjourney');
-    expect(mj).toContain('--stylize 400 --chaos 15 --niji 6');
-    expect(mj).not.toContain('--style raw'); // raw not valid with niji
+    expect(mj).toContain('--stylize 400 --chaos 15 --niji 7');
+    expect(mj).not.toContain('--raw'); // raw is not added for niji
     expect(mj).not.toContain('--weird');
-    t.prompt.mj = { version: '7', stylize: 100, chaos: 0, weird: 250, raw: true };
-    expect(buildPrompt(t, 'midjourney')).toContain('--ar 4:5 --weird 250 --style raw --v 7');
+    t.prompt.mj = { ...t.prompt.mj, version: '7', stylize: 100, chaos: 0, weird: 250, raw: true };
+    expect(buildPrompt(t, 'midjourney')).toContain('--ar 4:5 --weird 250 --raw --v 7');
   });
 });
 
@@ -152,7 +178,9 @@ describe('every single option produces a clean prompt on every engine', () => {
   for (const o of STYLES) cases.push([o.id, (s) => { s.styles = [o.id]; }]);
   for (const o of MATERIALS) cases.push([o.id, (s) => { s.materials = [o.id]; }]);
   for (const o of PALETTES) cases.push([o.id, (s) => { s.colours = [o.id]; }]);
-  it(`checks ${cases.length} options × 4 engines`, () => {
+  for (const o of MOTIFS) cases.push([o.id, (s) => { s.motifs = [o.id]; }]);
+  for (const p of ALL_PRESETS) cases.push([p.id, (s) => { applyPreset(s, p); }]);
+  it(`checks ${cases.length} options × ${ENGINES.length} engines`, () => {
     let n = 0;
     for (const [id, apply] of cases) {
       for (const withSubject of [true, false]) {
@@ -167,6 +195,6 @@ describe('every single option produces a clean prompt on every engine', () => {
         }
       }
     }
-    expect(n).toBe(cases.length * 8);
+    expect(n).toBe(cases.length * 2 * ENGINES.length);
   });
 });

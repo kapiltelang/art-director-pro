@@ -1,15 +1,18 @@
 import { useState } from 'react';
 import { useStudio, toggleIn } from '../store';
 import { AD_CATEGORIES } from '../data/artDirection';
-import { Card, Gallery, Section, CustomAdder, RemovableChip } from '../components/ui';
+import { Card, Gallery, Section, CustomAdder, RemovableChip, SearchBox, matches, SuggestionList, Chip } from '../components/ui';
 import { generateSuggestions } from '../lib/suggest';
 import { uid } from '../lib/state';
+import { pushRecent } from '../lib/library';
+import { AD_OPTION_INDEX } from '../data/artDirection';
 
 export function ArtDirectionTab() {
-  const { state, update, toast } = useStudio();
+  const { state, update, toast, setLib, lib } = useStudio();
   const [open, setOpen] = useState<string>('all');
-  const pending = state.suggestions.filter((s) => s.status === 'pending');
-  const approved = state.suggestions.filter((s) => s.status === 'approved');
+  const [q, setQ] = useState('');
+  const pending = state.suggestions.filter((s) => s.status === 'pending' && !s.apply);
+  const approved = state.suggestions.filter((s) => s.status === 'approved' && !s.apply);
   const label = (id: string) => AD_CATEGORIES.find((c) => c.id === id)?.label || id;
 
   const suggest = () => {
@@ -19,39 +22,23 @@ export function ArtDirectionTab() {
     toast(`${next.length} suggestions waiting for your approval`);
   };
 
-  const cats = open === 'all' ? AD_CATEGORIES : AD_CATEGORIES.filter((c) => c.id === open);
+  const cats = (open === 'all' ? AD_CATEGORIES : AD_CATEGORIES.filter((c) => c.id === open)).map((c) => ({ ...c, options: c.options.filter((o) => matches(o, q)) })).filter((c) => !q.trim() || c.options.length);
 
   return (
     <div className="tab-body">
       <div className="hero">
         <p className="eyebrow">Step 2 · Direction</p>
         <h2>Art Direction</h2>
-        <p className="muted">Nothing is filled in for you. Tap the thumbnails you want, add your own notes, and approve AI suggestions one by one.</p>
+        <p className="muted">Nothing is filled in for you. Tap the thumbnails you want, add your own notes, and approve suggestions one by one.</p>
       </div>
 
       <Section
         id="suggestions"
-        title="AI suggestions"
-        sub="Generated on this device from your subject, styles, materials and mood. Pending suggestions never reach the prompt until you approve them."
+        title="Smart suggestions"
+        sub="Generated on this device by built-in rules from your subject, styles, materials and mood: free, private, no AI service. Pending suggestions never reach the prompt until you approve them."
         right={<button type="button" className="btn gold" onClick={suggest} data-testid="suggest-btn">✦ Suggest</button>}
       >
-        {pending.length > 0 && (
-          <ul className="suggestions" data-testid="pending-list">
-            {pending.map((s) => (
-              <li key={s.id} className="suggestion" data-testid="suggestion" data-status="pending">
-                <div>
-                  <span className="pill">Pending · {label(s.category)}</span>
-                  <p className="sug-text">{s.text}</p>
-                  <p className="muted small">{s.reason}</p>
-                </div>
-                <div className="sug-actions">
-                  <button type="button" className="btn gold" data-testid="approve" onClick={() => update((d) => { const x = d.suggestions.find((y) => y.id === s.id); if (x) x.status = 'approved'; })}>Approve</button>
-                  <button type="button" className="btn ghost" data-testid="reject" onClick={() => update((d) => { const x = d.suggestions.find((y) => y.id === s.id); if (x) x.status = 'rejected'; })}>Dismiss</button>
-                </div>
-              </li>
-            ))}
-          </ul>
-        )}
+        <SuggestionList items={pending} label={label} />
         {approved.length > 0 && (
           <div className="chips" data-testid="approved-list">
             {approved.map((s) => (
@@ -63,6 +50,19 @@ export function ArtDirectionTab() {
         )}
       </Section>
 
+      {lib.recent.ad.length > 0 && (
+        <div className="recent-row" data-testid="recent-ad">
+          <span className="muted small">Recently used</span>
+          <div className="chips">
+            {lib.recent.ad.filter((id) => AD_OPTION_INDEX[id]).map((id) => {
+              const { opt, cat } = AD_OPTION_INDEX[id];
+              const on = (state.artDirection[cat.id] || []).includes(id);
+              return <Chip key={id} active={on} onClick={() => update((d) => { d.artDirection[cat.id] = toggleIn(d.artDirection[cat.id] || [], id, cat.single); })} testid="recent-ad-chip">{opt.label}</Chip>;
+            })}
+          </div>
+        </div>
+      )}
+      <SearchBox value={q} onChange={setQ} placeholder="Search lighting, composition, texture…" testid="ad-search" />
       <div className="filter-row" role="tablist" aria-label="Art direction categories">
         <button type="button" className={`chip${open === 'all' ? ' active' : ''}`} onClick={() => setOpen('all')}>All</button>
         {AD_CATEGORIES.map((c) => {
@@ -83,7 +83,7 @@ export function ArtDirectionTab() {
                 key={opt.id}
                 option={opt}
                 selected={(state.artDirection[cat.id] || []).includes(opt.id)}
-                onToggle={() => update((d) => { d.artDirection[cat.id] = toggleIn(d.artDirection[cat.id] || [], opt.id, cat.single); })}
+                onToggle={() => { const on = !(state.artDirection[cat.id] || []).includes(opt.id); update((d) => { d.artDirection[cat.id] = toggleIn(d.artDirection[cat.id] || [], opt.id, cat.single); }); if (on) setLib((l) => pushRecent(l, 'ad', opt.id)); }}
               />
             ))}
           </Gallery>
