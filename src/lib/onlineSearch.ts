@@ -34,8 +34,8 @@ const HUMAN = 'Q5';
 const SKIP_RE = /disambiguation|may refer to|list article|wikimedia (list|category|template)|topics referred to by the same term|^list of /i;
 const ARTIST_RE = /\b(painter|sculptor|illustrator|printmaker|photographer|draughtsman|draftsman|artist|engraver|etcher|muralist|ceramicist|potter|cartoonist|caricaturist|miniaturist|calligrapher|lithographer|graphic designer|animator|comics creator)\b/i;
 const LIFESPAN_RE = /\(\s*(born\s+)?\d{3,4}(\s*[–-]\s*\d{3,4})?\s*\)/i;
-const STYLE_RE = /\b(art movement|artistic movement|art style|artistic style|painting style|style of (art|painting|architecture)|school of (painting|art)|painting tradition|folk art|art genre|genre of (art|painting)|art form|decorative art|woodblock|printmaking|painting technique|drawing technique|school of)\b/i;
-const MATERIAL_RE = /\b(material|pigment|paint|ink|fabric|textile|cloth|fibre|fiber|medium|pencil|pastel|chalk|clay|ceramic|glaze|wood|stone|metal|alloy|paper|parchment|silk|cotton|wool|leather|glass|resin|plaster|dye|wax|lacquer|varnish|canvas|crayon|charcoal|graphite|gold|silver|bronze|marble|mineral|gemstone|polymer|plastic|rubber)\b/i;
+const STYLE_RE = /\b(art movement|artistic movement|art style|artistic style|painting style|style of (art|painting|architecture)|school of (painting|art)|painting tradition|folk art|art genre|genre of (art|painting)|genre of [a-z-]+ (art|painting)|art form|decorative art|painting technique|drawing technique|school of)\b/i;
+const MATERIAL_RE = /\b(material|pigment|paint|ink|fabric|textile|cloth|fibre|fiber|pencil|pastel|chalk|clay|ceramic|glaze|wood|stone|metal|alloy|paper|parchment|silk|cotton|wool|leather|glass|resin|plaster|dye|wax|lacquer|varnish|canvas|crayon|charcoal|graphite|bronze|marble|mineral|gemstone|polymer|plastic|rubber)\b/i;
 const COLOUR_RE = /\b(colou?r|hue|shade of|tint of|colou?rs? (of|between|in))\b/i;
 
 /** Classify one hit from its Wikidata "instance of" ids (may be empty if unknown), description and title. Pure. */
@@ -74,7 +74,9 @@ export function promptText(title: string, kind: OnlineKind): string {
 const OK_HOST = /^https:\/\/([a-z0-9-]+\.)*wikimedia\.org\//i;
 /** Only https Wikimedia image URLs are kept (stored in state, shown as <img>). */
 export function safeThumb(u: unknown): string | undefined {
-  return typeof u === 'string' && u.length < 600 && OK_HOST.test(u) ? u : undefined;
+  if (typeof u !== 'string') return undefined;
+  const clean = u.split('?')[0]; // drop tracking params, keeps stored URLs short
+  return clean.length < 400 && OK_HOST.test(clean) ? clean : undefined;
 }
 
 /** Map a custom entry coming from storage to a sanitised one (drops unknown/unsafe fields). */

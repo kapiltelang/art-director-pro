@@ -1,8 +1,16 @@
-# ART DIRECTOR PRO · v9.3
+# ArtX · Art Director Pro · v9.4
 
-ART DIRECTOR PRO is a free, mobile-first **AI art prompt studio**. It writes prompts; it does not make images or video itself. You pick visual options across 11 tabs that share one state, and the app turns them into one clean prompt for **Universal**, **Midjourney**, **ChatGPT Image**, **Grok Imagine** or **Flux 2**. It also writes video prompts for eight video engines and captions for Instagram and X.
+ArtX (Art Director Pro) is a free, mobile-first **AI art prompt studio**. It writes prompts; it does not make images or video itself. You pick visual options across 11 tabs that share one state, and the app turns them into one clean prompt for **Universal**, **Midjourney**, **ChatGPT Image**, **Grok Imagine** or **Flux 2**. It also writes video prompts for eight video engines and captions for Instagram and X.
 
 **Live app:** https://kapiltelang.github.io/art-director-pro/
+
+## What changed in v9.4
+* **Search fields now search the internet.** Artists, Styles, Materials, Colours, Fusion, Subject/motifs and Art Direction keep their instant local filter. About 400 ms after you stop typing (and only while online), an **Online results** section appears below it with up to 8 cards: thumbnail, title and a one-line description. Tapping a card adds it as a custom option card in that tab, selects it, saves it in local storage and feeds the prompt as natural language.
+* **Sources (no API keys, no paid service):** the Wikipedia Action API (search, descriptions, thumbnails) and Wikidata `wbgetclaims` (the "instance of" class), both called from the browser with `origin=*` and an `Api-User-Agent` header. Wikidata class Q5 (human) with an art occupation is an **artist**; art movement, art style and art genre classes are a **style**; material and pigment descriptions are a **material**. Disambiguation and list pages are dropped. Commons and Openverse also work keyless but are not needed.
+* **Artists stay separate from styles.** An online artist is offered only in Artists and Art Direction, never in Styles or Fusion; an online movement never goes in the artist list. Artists feed "Inspired by …", styles "In the style of …", materials "Created with …", motifs "Featuring …".
+* **Fallbacks.** An "Open web search" link opens Google Images for the query in a new tab. Offline, error (with Retry) and timeout (8 s) show a small message and local results keep working. Results are cached in memory and `sessionStorage` (40 queries). The service worker never touches the API or image hosts (network only). If a remote thumbnail fails, the card shows its SVG.
+* The Library "search history" filters your own saved prompts, so it stays local.
+* **Branding:** the header, page title, manifest (`ArtX · Art Director Pro`, short name `ArtX`) and About text now say **ArtX**. Old saves load unchanged (new `customMotifs` list defaults to empty).
 
 ## What changed in v9.3
 * **Real AI sample thumbnails.** 265 gallery cards now show a real AI-generated sample instead of a hand-drawn icon: all **98 styles**, **33 artists**, **52 materials**, **24 one-tap and festival presets**, and **58 Art Direction options** (composition, perspective, creative intention, lighting, texture, finish). Each category uses one consistent subject so you compare like with like: a grey heron by a river for styles, a pear and a small cup for materials, a lone tree and figure for composition and intention, a city tower for perspective, a marble bust for lighting, surface close-ups for texture and a small sculpted bird for finish. Artist samples are original scenes *in the manner of* each artist, not copies of real works. Culturally sensitive traditions use original motifs with no sacred figures.
@@ -150,7 +158,7 @@ src/
   vision/      labels, precomputed embeddings, scoring, lazy transformers.js runtime
   features.ts  feature flags (FEATURES.imageAnalysis) and the visible tab list
   tabs/        the 11 visible tabs (AnalyseTab is kept, hidden by the flag)
-public/sw.js   offline cache + one-tap update flow (cache adp-v9.3.0; AI thumbnails in a separate adp-thumbs-v1 cache)
+public/sw.js   offline cache + one-tap update flow (cache adp-v9.4.0; API/image hosts are network-only; AI thumbnails in a separate adp-thumbs-v1 cache)
 tests/unit     Vitest   ·   tests/e2e  Playwright (Pixel 7)   ·   tests/fixtures  test images
 ```
 
