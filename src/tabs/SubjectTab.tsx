@@ -1,6 +1,9 @@
 import { useState } from 'react';
 import { useStudio, toggleIn } from '../store';
-import { Section, Chip, SuggestionList, RegionFilter, Thumb } from '../components/ui';
+import { Section, Chip, SuggestionList, RegionFilter, Thumb, SearchBox, RemovableChip } from '../components/ui';
+import { OnlineResults, OnlineEntryCard } from '../components/OnlineResults';
+import { toEntry } from '../lib/onlineSearch';
+import { uid } from '../lib/state';
 import { QUICK_PRESETS, FESTIVAL_PRESETS, applyPreset, type Preset } from '../data/presets';
 import { MOTIFS } from '../data/motifs';
 import { REGION_INDEX } from '../data/regions';
@@ -43,7 +46,8 @@ export function SubjectTab() {
     toast(`${r.suggestions.length} suggestions from /describe are waiting for approval`);
   };
   const pendingDescribe = state.suggestions.filter((x) => x.source === 'describe' && x.status === 'pending');
-  const motifs = MOTIFS.filter((m) => motifRegion === 'all' || m.region === motifRegion);
+  const [mq, setMq] = useState('');
+  const motifs = MOTIFS.filter((m) => (motifRegion === 'all' || m.region === motifRegion) && (!mq.trim() || mq.toLowerCase().split(/\s+/).every((w) => `${m.label} ${m.phrase}`.toLowerCase().includes(w))));
 
   return (
     <div className="tab-body">
@@ -90,12 +94,32 @@ export function SubjectTab() {
       </Section>
 
       <Section title="Motifs & patterns" sub="Original motifs inspired by traditions worldwide. ❖ marks community-held traditions: described respectfully, never copied literally." id="motifs">
+        <SearchBox value={mq} onChange={setMq} placeholder="Search motifs, or any subject idea online" testid="motif-search" />
         <RegionFilter value={motifRegion} onChange={setMotifRegion} available={Array.from(new Set(MOTIFS.map((m) => m.region)))} testid="motif-region" />
         <div className="chips">
           {motifs.map((m) => (
             <Chip key={m.id} active={state.motifs.includes(m.id)} onClick={() => update((d) => { d.motifs = toggleIn(d.motifs, m.id); })} testid={`motif-${m.id.replace('motif.', '')}`} title={m.care}>{m.care ? '❖ ' : ''}{m.label}</Chip>
           ))}
         </div>
+        {!motifs.length && <p className="muted">No built-in motifs match.</p>}
+        <OnlineResults
+          q={mq}
+          kind="subject"
+          testid="online-motifs"
+          isPicked={(r) => state.customMotifs.some((c) => c.ref === r.id)}
+          onPick={(r) => {
+            if (state.customMotifs.some((c) => c.ref === r.id)) return toast(`${r.title} is already added`);
+            update((d) => { d.customMotifs.push(toEntry(r, 'subject', uid('o'))); });
+            toast(`Added ${r.title}`);
+          }}
+        />
+        {state.customMotifs.length > 0 && (
+          <div className="gallery dense online-entries" data-testid="customMotifs-online">
+            {state.customMotifs.map((c) => c.src
+              ? <OnlineEntryCard key={c.id} entry={c} testid="customMotifs-online-card" onRemove={() => update((d) => { d.customMotifs = d.customMotifs.filter((x) => x.id !== c.id); })} />
+              : <RemovableChip key={c.id} onRemove={() => update((d) => { d.customMotifs = d.customMotifs.filter((x) => x.id !== c.id); })}>{c.text}</RemovableChip>)}
+          </div>
+        )}
       </Section>
 
       <Section title="Paste Midjourney /describe" sub="Paste the four prompts from /describe. They are mapped onto the tabs as pending suggestions." id="describe">

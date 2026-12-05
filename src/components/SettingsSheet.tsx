@@ -15,7 +15,7 @@ export function SettingsSheet({ onClose }: { onClose: () => void }) {
         <label className="toggle"><input type="checkbox" checked={settings.highContrast} onChange={(e) => setSettings({ highContrast: e.target.checked })} data-testid="high-contrast" /><span>High contrast</span></label>
         <div className="about">
           <h4>Free and private</h4>
-          <p className="muted small">ART DIRECTOR PRO is free and needs no account or API key. Everything runs on your device: your prompts, library and images never leave it.{FEATURES.imageAnalysis ? ' The optional image models are free open-source downloads from Hugging Face, cached after the first use.' : ''}</p>
+          <p className="muted small">ArtX (Art Director Pro) is free and needs no account or API key. Everything runs on your device: your prompts, library and images never leave it.{FEATURES.imageAnalysis ? ' The optional image models are free open-source downloads from Hugging Face, cached after the first use.' : ''}</p>
         </div>
       </div>
     </div>

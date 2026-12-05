@@ -3,6 +3,9 @@ import { useStudio } from '../store';
 import { STYLES } from '../data/styles';
 import { Card, Gallery, Section, SearchBox, matches, CustomAdder, Thumb, Segmented } from '../components/ui';
 import { customThumb } from '../thumbs/svg';
+import { OnlineResults } from '../components/OnlineResults';
+import { toEntry } from '../lib/onlineSearch';
+import { uid } from '../lib/state';
 import {
   FUSION_MAX, FUSION_MIN, addFusionItem, removeFusionItem, setFusionWeight, setFusionRole, distributeEqually,
   normalizeWeights, validateFusion, finalizeFusion, rolesByWeight, totalWeight,
@@ -25,7 +28,7 @@ export function FusionTab() {
   const full = f.items.length >= FUSION_MAX;
 
   const customOptions: Option[] = [
-    ...state.customStyles.map((c) => ({ id: `custom:${c.id}`, label: c.text, name: c.text, phrase: '', hint: 'Custom', thumb: customThumb(`cs${c.id}`, c.text) })),
+    ...state.customStyles.map((c) => ({ id: `custom:${c.id}`, label: c.text, name: c.text, phrase: '', hint: 'Custom', thumb: customThumb(`cs${c.id}`, c.text), img: c.thumb })),
     ...f.items.filter((x) => x.custom && !state.customStyles.some((c) => `custom:${c.id}` === x.id)).map((x) => ({ id: x.id, label: x.name, name: x.name, phrase: '', hint: 'Custom', thumb: customThumb(`cf${x.id}`, x.name) })),
   ];
   const catalogue = [...STYLES, ...customOptions].filter((o) => matches(o, q));
@@ -130,6 +133,21 @@ export function FusionTab() {
             return <Card key={o.id} option={o} testid="fusion-card" selected={sel} disabled={!sel && full} badge={item ? `${item.weight}%` : undefined} onToggle={() => toggle(o)} />;
           })}
         </Gallery>
+        <OnlineResults
+          q={q}
+          kind="style"
+          testid="online-fusion"
+          isPicked={(r) => state.customStyles.some((c) => c.ref === r.id) && f.items.some((x) => x.id === `custom:${state.customStyles.find((c) => c.ref === r.id)!.id}`)}
+          onPick={(r) => {
+            const have = state.customStyles.find((c) => c.ref === r.id);
+            if (!have && full) return toast(`Fusion is limited to ${FUSION_MAX} styles`);
+            update((d) => {
+              const entry = d.customStyles.find((c) => c.ref === r.id) || (() => { const e = toEntry(r, 'style', uid('s')); d.customStyles.push(e); return e; })();
+              if (!d.fusion.items.some((x) => x.id === `custom:${entry.id}`) && d.fusion.items.length < FUSION_MAX) d.fusion = addFusionItem(d.fusion, { id: `custom:${entry.id}`, name: entry.text, custom: true });
+            });
+            toast(`Added ${r.title} to the fusion`);
+          }}
+        />
         <CustomAdder
           placeholder="Add a custom style to the fusion"
           testid="fusion-custom"

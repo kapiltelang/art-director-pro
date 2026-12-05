@@ -5,6 +5,8 @@ import { STYLES, STYLE_INDEX } from '../data/styles';
 import { MATERIALS, MATERIAL_GROUPS, MATERIAL_INDEX } from '../data/materials';
 import { PALETTES, PALETTE_INDEX } from '../data/colours';
 import { CARE_NOTE } from '../data/regions';
+import { OnlineResults, OnlineEntryCard } from '../components/OnlineResults';
+import { toEntry, type OnlineKind, type OnlineResult } from '../lib/onlineSearch';
 import { Card, Gallery, Section, CustomAdder, RemovableChip, SearchBox, matches, Chip, RegionFilter, RecentRow } from '../components/ui';
 import { uid } from '../lib/state';
 import { addFusionItem, FUSION_MAX } from '../lib/fusion';
@@ -19,12 +21,44 @@ function CustomList({ k }: { k: CustomKey }) {
   const { state, update } = useStudio();
   const list = state[k];
   if (!list.length) return null;
+  const remove = (id: string) => update((d) => { d[k] = d[k].filter((x) => x.id !== id); });
+  const online = list.filter((c) => c.src);
+  const plain = list.filter((c) => !c.src);
   return (
-    <div className="chips">
-      {list.map((c) => (
-        <RemovableChip key={c.id} testid={`${k}-chip`} onRemove={() => update((d) => { d[k] = d[k].filter((x) => x.id !== c.id); })}>{c.text}</RemovableChip>
-      ))}
-    </div>
+    <>
+      {online.length > 0 && (
+        <div className="gallery dense online-entries" data-testid={`${k}-online`}>
+          {online.map((c) => <OnlineEntryCard key={c.id} entry={c} testid={`${k}-online-card`} onRemove={() => remove(c.id)} />)}
+        </div>
+      )}
+      {plain.length > 0 && (
+        <div className="chips">
+          {plain.map((c) => (
+            <RemovableChip key={c.id} testid={`${k}-chip`} onRemove={() => remove(c.id)}>{c.text}</RemovableChip>
+          ))}
+        </div>
+      )}
+    </>
+  );
+}
+
+/** Online search wiring for one custom list: tapping a result adds it as a selected custom card in that tab. */
+function OnlineFor({ q, k, kind }: { q: string; k: CustomKey; kind: OnlineKind }) {
+  const { state, update, toast } = useStudio();
+  const prefix = { customArtists: 'a', customStyles: 's', customMaterials: 'm', customColours: 'p' }[k];
+  if (kind === 'colour' && /^#?[0-9a-f]{3,8}$/i.test(q.trim())) return null;
+  return (
+    <OnlineResults
+      q={q}
+      kind={kind}
+      testid={`online-${k}`}
+      isPicked={(r) => state[k].some((c) => c.ref === r.id)}
+      onPick={(r: OnlineResult) => {
+        if (state[k].some((c) => c.ref === r.id)) return toast(`${r.title} is already added`);
+        update((d) => { d[k].push(toEntry(r, kind, uid(prefix))); });
+        toast(`Added ${r.title}`);
+      }}
+    />
   );
 }
 
@@ -59,6 +93,7 @@ export function ArtistsTab() {
       <SearchBox value={q} onChange={setQ} placeholder="Search artists, eras, techniques" testid="artist-search" />
       <Section title={`${selected.length} selected`} sub="Tap to add or remove">
         <Gallery>{list.map((o) => <Card key={o.id} option={o} selected={selected.includes(o.id)} onToggle={() => toggle(o.id)} />)}</Gallery>
+        <OnlineFor q={q} k="customArtists" kind="artist" />
       </Section>
       <Section title="Custom artist" sub="Any name or reference not in the gallery">
         <CustomList k="customArtists" />
@@ -103,6 +138,7 @@ export function StylesTab({ goFusion }: { goFusion: () => void }) {
       <Section title={`${selected.length} selected`} right={<button type="button" className="btn gold" disabled={selected.length + state.customStyles.length < 1} onClick={sendToFusion} data-testid="send-to-fusion">Send to Fusion →</button>}>
         <Gallery>{list.map((o) => <Card key={o.id} option={o} selected={selected.includes(o.id)} onToggle={() => toggle(o.id)} />)}</Gallery>
         {!list.length && <p className="muted">No styles match.</p>}
+        <OnlineFor q={q} k="customStyles" kind="style" />
       </Section>
       <Section title="Custom style" sub="Name any movement or aesthetic">
         <CustomList k="customStyles" />
@@ -133,6 +169,7 @@ export function MaterialsTab() {
       <Section title={`${selected.length} selected`}>
         <Gallery>{list.map((o) => <Card key={o.id} option={o} selected={selected.includes(o.id)} onToggle={() => toggle(o.id)} />)}</Gallery>
         {!list.length && <p className="muted">No materials match.</p>}
+        <OnlineFor q={q} k="customMaterials" kind="material" />
       </Section>
       <Section title="Custom material">
         <CustomList k="customMaterials" />
@@ -166,6 +203,7 @@ export function ColoursTab() {
           ))}
         </Gallery>
         {!list.length && <p className="muted">No palettes match.</p>}
+        <OnlineFor q={q} k="customColours" kind="colour" />
       </Section>
       <Section title="Build a palette" sub="Pick up to five colours">
         <div className="swatch-builder">

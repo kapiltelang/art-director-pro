@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { useStudio, toggleIn } from '../store';
 import { AD_CATEGORIES } from '../data/artDirection';
+import { OnlineResults } from '../components/OnlineResults';
+import { toEntry } from '../lib/onlineSearch';
 import { Card, Gallery, Section, CustomAdder, RemovableChip, SearchBox, matches, SuggestionList, Chip } from '../components/ui';
 import { generateSuggestions } from '../lib/suggest';
 import { uid } from '../lib/state';
@@ -63,6 +65,18 @@ export function ArtDirectionTab() {
         </div>
       )}
       <SearchBox value={q} onChange={setQ} placeholder="Search lighting, composition, texture…" testid="ad-search" />
+      <OnlineResults
+        q={q}
+        kind="any"
+        testid="online-ad"
+        targets={AD_CATEGORIES.filter((c) => c.id !== 'integration' && c.id !== 'constraints').map((c) => ({ id: c.id, label: c.label }))}
+        isPicked={(r) => Object.values(state.adCustom).some((l) => l.some((c) => c.ref === r.id))}
+        onPick={(r, cat) => {
+          if (!cat) return;
+          update((d) => { d.adCustom[cat] = [...(d.adCustom[cat] || []), toEntry(r, 'any', uid('c'))]; });
+          toast(`Added ${r.title} to ${label(cat)}`);
+        }}
+      />
       <div className="filter-row" role="tablist" aria-label="Art direction categories">
         <button type="button" className={`chip${open === 'all' ? ' active' : ''}`} onClick={() => setOpen('all')}>All</button>
         {AD_CATEGORIES.map((c) => {

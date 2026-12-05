@@ -28,6 +28,11 @@ export interface CustomEntry {
   text: string;
   /** Hex colours behind a custom palette (used by Flux hex mode). */
   hexes?: string[];
+  /** Online entries (v9.4): remote Wikimedia thumbnail, one-line description, source reference. */
+  thumb?: string;
+  desc?: string;
+  ref?: string;
+  src?: 'wikipedia';
 }
 
 export type SuggestionApply =
@@ -100,6 +105,8 @@ export interface StudioState {
   version: number;
   subject: { main: string; details: string; setting: string };
   motifs: string[];
+  /** Motifs added from online search (v9.4). */
+  customMotifs: CustomEntry[];
   artDirection: Record<string, string[]>;
   adCustom: Record<string, CustomEntry[]>;
   suggestions: Suggestion[];

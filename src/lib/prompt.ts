@@ -120,7 +120,10 @@ function hexColourSentence(state: StudioState): string {
 }
 
 function motifSentence(state: StudioState): string {
-  const items = state.motifs.map((id) => MOTIF_INDEX[id]?.phrase).filter(Boolean) as string[];
+  const items = [
+    ...state.motifs.map((id) => MOTIF_INDEX[id]?.phrase).filter(Boolean),
+    ...state.customMotifs.map((c) => clean(c.text)).filter(Boolean),
+  ] as string[];
   return items.length ? sentence(`Featuring ${richJoin(items)}`) : '';
 }
 

@@ -32,7 +32,7 @@ export function FinalTab({ goTo }: { goTo: (tab: string) => void }) {
   const fluxDropped = p.engine === 'flux' ? positiveRewrites(negativeList(state)).dropped : [];
 
   const recipe: { tab: string; label: string; n: number }[] = [
-    { tab: 'subject', label: 'Subject', n: [state.subject.main, state.subject.details, state.subject.setting].filter((x) => x.trim()).length + state.motifs.length },
+    { tab: 'subject', label: 'Subject', n: [state.subject.main, state.subject.details, state.subject.setting].filter((x) => x.trim()).length + state.motifs.length + state.customMotifs.length },
     { tab: 'direction', label: 'Art Direction', n: AD_CATEGORIES.reduce((a, c) => a + (state.artDirection[c.id]?.length || 0) + (state.adCustom[c.id]?.length || 0), 0) + state.suggestions.filter((s) => s.status === 'approved' && !s.apply).length },
     { tab: 'artists', label: 'Artists', n: state.artists.length + state.customArtists.length },
     { tab: 'styles', label: 'Styles', n: state.styles.length + state.customStyles.length },
@@ -53,7 +53,7 @@ export function FinalTab({ goTo }: { goTo: (tab: string) => void }) {
       replace({ ...next, ui: { tab: 'final' } });
       toast('Preset loaded · previous work saved in History');
     } catch {
-      toast('That file is not an ART DIRECTOR PRO preset');
+      toast('That file is not an ArtX preset');
     }
     e.target.value = '';
   };

@@ -1,6 +1,6 @@
 {
   "name": "art-director-pro",
-  "version": "9.3.0",
+  "version": "9.4.0",
   "description": "ART DIRECTOR PRO - mobile-first AI art prompt-generation studio",
   "scripts": {
     "dev": "vite --host",

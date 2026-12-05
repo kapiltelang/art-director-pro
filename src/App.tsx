@@ -32,7 +32,7 @@ const ICONS: Record<string, string> = {
 
 function count(state: StudioState, id: string, libCount: number): number {
   switch (id) {
-    case 'subject': return (state.subject.main.trim() ? 1 : 0) + state.motifs.length;
+    case 'subject': return (state.subject.main.trim() ? 1 : 0) + state.motifs.length + state.customMotifs.length;
     case 'analyse': return state.suggestions.filter((s) => s.source === 'image' && s.status === 'pending').length;
     case 'direction': return AD_CATEGORIES.reduce((a, c) => a + (state.artDirection[c.id]?.length || 0) + (state.adCustom[c.id]?.length || 0), 0) + state.suggestions.filter((s) => s.status === 'approved' && !s.apply).length;
     case 'artists': return state.artists.length + state.customArtists.length;
@@ -101,8 +101,8 @@ function Studio() {
         <div className="brand">
           <span className="mark" aria-hidden>◆</span>
           <div>
-            <h1>ART DIRECTOR <em>PRO</em></h1>
-            <p>Prompt studio · v{APP_VERSION} · free</p>
+            <h1>Art<em>X</em></h1>
+            <p>Art Director Pro · v{APP_VERSION} · free</p>
           </div>
         </div>
         <div className="top-actions">

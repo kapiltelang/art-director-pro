@@ -1,4 +1,5 @@
-import type { StudioState } from '../types';
+import type { StudioState, CustomEntry } from '../types';
+import { sanitizeEntry } from './onlineSearch';
 import { DEFAULT_ASPECT, MJ_DEFAULT_VERSION, MJ_VERSIONS } from '../data/promptOptions';
 
 export const STORAGE_KEY = 'artDirectorPro.state.v1';
@@ -24,6 +25,7 @@ export function defaultState(): StudioState {
     version: STATE_VERSION,
     subject: { main: '', details: '', setting: '' },
     motifs: [],
+    customMotifs: [],
     artDirection: {},
     adCustom: {},
     suggestions: [],
@@ -83,6 +85,11 @@ export function mergeState(saved: unknown): StudioState {
   const st = merge(base, saved) as StudioState;
   // v1/v2 → v3: retired or inherited old-default Midjourney versions move to V8.2.
   st.prompt.mj.version = migrateMjVersion(st.prompt.mj.version, savedVersion);
+  // v9.4: online custom entries keep only safe fields (https Wikimedia thumbnail, short text); new customMotifs list defaults to [].
+  for (const k of ['customArtists', 'customStyles', 'customMaterials', 'customColours', 'customMotifs'] as const) {
+    st[k] = (Array.isArray(st[k]) ? st[k] : []).map(sanitizeEntry).filter((x): x is CustomEntry => !!x);
+  }
+  st.adCustom = Object.fromEntries(Object.entries(st.adCustom || {}).map(([c, l]) => [c, (Array.isArray(l) ? l : []).map(sanitizeEntry).filter((x): x is CustomEntry => !!x)]));
   st.version = STATE_VERSION;
   return st;
 }

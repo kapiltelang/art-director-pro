@@ -21,6 +21,7 @@ export function Thumb({ svg, className = '', alt, img }: { svg: string; classNam
           width={256}
           height={256}
           draggable={false}
+          referrerPolicy="no-referrer"
           onLoad={() => setState('loaded')}
           onError={() => setState('error')}
         />

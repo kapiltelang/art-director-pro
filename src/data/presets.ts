@@ -77,6 +77,7 @@ export function applyPreset(d: StudioState, p: Preset) {
   d.colours = [...(patch.colours || [])];
   d.customColours = [];
   d.motifs = [...(patch.motifs || [])];
+  d.customMotifs = [];
   d.artDirection = Object.fromEntries(Object.entries(patch.ad || {}).map(([k, v]) => [k, [...v]]));
   d.adCustom = {};
   d.suggestions = [];

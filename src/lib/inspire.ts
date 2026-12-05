@@ -41,6 +41,7 @@ export function inspire(d: StudioState, seed = String(Date.now())) {
   d.customMaterials = [];
   d.artists = [];
   d.motifs = [];
+  d.customMotifs = [];
   d.fusion = { items: [], finalized: false, mode: 'equal' };
   const cat = (id: string) => AD_CATEGORIES.find((c) => c.id === id)!.options;
   d.artDirection = { lighting: [pick(cat('lighting')).id], composition: [pick(cat('composition')).id] };
