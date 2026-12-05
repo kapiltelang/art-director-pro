@@ -178,6 +178,6 @@ describe('service worker leaves online APIs alone', () => {
     for (const h of ['en.wikipedia.org', 'www.wikidata.org', 'upload.wikimedia.org', 'thumb.wikimedia.org', 'api.openverse.org']) expect(rx.test(`https://${h}/w/api.php`), h).toBe(true);
     expect(rx.test('https://kapiltelang.github.io/art-director-pro/')).toBe(false);
     expect(sw).toMatch(/if \(ONLINE\.test\(req\.url\)\) return;/);
-    expect(sw).toMatch(/VERSION = '9\.4\.0'/);
+    expect(sw).toMatch(/VERSION = '9\.4\.1'/);
   });
 });

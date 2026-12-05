@@ -1,8 +1,11 @@
-# ArtX · Art Director Pro · v9.4
+# ArtX · Art Director Pro · v9.4.1
 
 ArtX (Art Director Pro) is a free, mobile-first **AI art prompt studio**. It writes prompts; it does not make images or video itself. You pick visual options across 11 tabs that share one state, and the app turns them into one clean prompt for **Universal**, **Midjourney**, **ChatGPT Image**, **Grok Imagine** or **Flux 2**. It also writes video prompts for eight video engines and captions for Instagram and X.
 
 **Live app:** https://kapiltelang.github.io/art-director-pro/
+
+## What changed in v9.4.1
+* **Link preview.** Sharing https://kapiltelang.github.io/art-director-pro/ on X, WhatsApp or Instagram now shows a 1200×630 card: the ArtX wordmark, the subtitle “Art Director Pro · Free AI art prompt studio”, and a collage of the real AI sample thumbnails. The image lives at `og-image.jpg`. Open Graph and Twitter `summary_large_image` tags are in the static HTML with absolute URLs. The service worker does not intercept the image (network-only). X caches cards; if an old preview sticks, share the link with `?v=2` on the end.
 
 ## What changed in v9.4
 * **Search fields now search the internet.** Artists, Styles, Materials, Colours, Fusion, Subject/motifs and Art Direction keep their instant local filter. About 400 ms after you stop typing (and only while online), an **Online results** section appears below it with up to 8 cards: thumbnail, title and a one-line description. Tapping a card adds it as a custom option card in that tab, selects it, saves it in local storage and feeds the prompt as natural language.
@@ -158,7 +161,7 @@ src/
   vision/      labels, precomputed embeddings, scoring, lazy transformers.js runtime
   features.ts  feature flags (FEATURES.imageAnalysis) and the visible tab list
   tabs/        the 11 visible tabs (AnalyseTab is kept, hidden by the flag)
-public/sw.js   offline cache + one-tap update flow (cache adp-v9.4.0; API/image hosts are network-only; AI thumbnails in a separate adp-thumbs-v1 cache)
+public/sw.js   offline cache + one-tap update flow (cache adp-v9.4.1; API/image hosts and og-image.jpg are network-only; AI thumbnails in a separate adp-thumbs-v1 cache)
 tests/unit     Vitest   ·   tests/e2e  Playwright (Pixel 7)   ·   tests/fixtures  test images
 ```
 
