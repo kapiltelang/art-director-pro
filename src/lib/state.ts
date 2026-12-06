@@ -1,4 +1,4 @@
-import type { StudioState, CustomEntry } from '../types';
+import type { StudioState, CustomEntry, AutoTrack } from '../types';
 import { sanitizeEntry } from './onlineSearch';
 import { DEFAULT_ASPECT, MJ_DEFAULT_VERSION, MJ_VERSIONS } from '../data/promptOptions';
 
@@ -57,7 +57,18 @@ export function defaultState(): StudioState {
     },
     social: { hashtags: [], customTags: '', igNote: '', xNote: '', disclosure: true, credit: true },
     seriesId: '',
-    ui: { tab: 'subject' },
+    ui: { tab: 'subject', auto: {} },
+  };
+}
+
+/** A clean studio for "New session": engine, aspect, Midjourney settings and video engine carry over; every pick and all subject text start empty. */
+export function freshSession(prev: StudioState): StudioState {
+  const fresh = defaultState();
+  return {
+    ...fresh,
+    prompt: { ...fresh.prompt, engine: prev.prompt.engine, aspect: prev.prompt.aspect, chatgptBrief: prev.prompt.chatgptBrief, mj: structuredClone(prev.prompt.mj) },
+    motion: { ...fresh.motion, engine: prev.motion.engine },
+    ui: { tab: 'subject', auto: {} },
   };
 }
 
@@ -90,6 +101,13 @@ export function mergeState(saved: unknown): StudioState {
     st[k] = (Array.isArray(st[k]) ? st[k] : []).map(sanitizeEntry).filter((x): x is CustomEntry => !!x);
   }
   st.adCustom = Object.fromEntries(Object.entries(st.adCustom || {}).map(([c, l]) => [c, (Array.isArray(l) ? l : []).map(sanitizeEntry).filter((x): x is CustomEntry => !!x)]));
+  // v9.5: suggestion bookkeeping keeps only well-formed entries (string ids, small counter).
+  const auto: Record<string, AutoTrack> = {};
+  for (const [k, v] of Object.entries(st.ui?.auto || {})) {
+    if (!isObj(v) || !Array.isArray(v.ids)) continue;
+    auto[k] = { ids: v.ids.filter((x): x is string => typeof x === 'string').slice(0, 40), n: Number.isFinite(v.n) ? Math.max(0, Math.min(999, Math.floor(v.n as number))) : 0, subj: typeof v.subj === 'string' ? v.subj.slice(0, 200) : undefined };
+  }
+  st.ui = { ...st.ui, auto };
   st.version = STATE_VERSION;
   return st;
 }

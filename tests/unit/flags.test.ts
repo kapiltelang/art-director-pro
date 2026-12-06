@@ -7,7 +7,7 @@ describe('feature flags', () => {
     expect(FEATURES.imageAnalysis).toBe(false);
     expect(TABS.map((t) => t.id)).not.toContain('analyse');
     expect(TABS.map((t) => t.id)).toEqual(['subject', 'direction', 'artists', 'styles', 'materials', 'colours', 'fusion', 'final', 'motion', 'social', 'library']);
-    expect(APP_VERSION).toBe('9.4.1');
+    expect(APP_VERSION).toBe('9.5');
   });
 
   it('the production bundle references no vision model, embeddings or CDN (when built)', () => {

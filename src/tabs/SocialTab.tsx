@@ -1,5 +1,6 @@
 import { useStudio } from '../store';
 import { Section, Chip, CopyShare } from '../components/ui';
+import { SuggestBar } from '../components/SuggestBar';
 import { buildInstagram, buildX, hashtagCandidates, selectedHashtags, toggleHashtag, xLength, IG_MAX_TAGS, X_LIMIT, parseTags } from '../lib/captions';
 
 export function SocialTab() {
@@ -18,6 +19,7 @@ export function SocialTab() {
         <h2>Captions &amp; hashtags</h2>
         <p className="muted">Written on this device from your selections. Instagram is capped at {IG_MAX_TAGS} hashtags; the X post is fitted to {X_LIMIT} characters.</p>
       </div>
+      <SuggestBar kind="captions" hint="Tops your hashtags up to Instagram’s limit of 5 with tags that fit your subject and picks." />
 
       <Section title="Your accounts" sub="Saved on this device only">
         <div className="two-col">

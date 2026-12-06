@@ -75,7 +75,8 @@ const FALLBACKS: Omit<Rule, 'test'>[] = [
   { category: 'storytelling', text: 'suggesting a story that continues beyond the frame', reason: 'Open narratives invite viewers to linger.' },
 ];
 
-export function generateSuggestions(state: StudioState, max = 6): Suggestion[] {
+/** `offset` rotates the candidate pool so "Try another" shows different (still relevant) ideas. */
+export function generateSuggestions(state: StudioState, max = 6, offset = 0): Suggestion[] {
   const text = [state.subject.main, state.subject.details, state.subject.setting].join(' ');
   const styles = [...state.styles, ...state.artists, ...state.fusion.items.map((f) => f.id)].map((s) => s.replace(/^(style|artist)\./, ''));
   const ctx = {
@@ -86,7 +87,9 @@ export function generateSuggestions(state: StudioState, max = 6): Suggestion[] {
   };
   const existing = new Set(state.suggestions.map((s) => s.text.toLowerCase()));
   const active = new Set(Object.keys(state.artDirection).concat(Object.keys(state.adCustom)).flatMap((c) => adPhrases(state, c)).map((x) => x.toLowerCase()));
-  const pool = [...RULES.filter((r) => r.test(ctx)), ...FALLBACKS];
+  const base = [...RULES.filter((r) => r.test(ctx)), ...FALLBACKS];
+  const rot = base.length ? (offset * 3) % base.length : 0;
+  const pool = rot ? [...base.slice(rot), ...base.slice(0, rot)] : base;
   const out: Suggestion[] = [];
   for (const r of pool) {
     const k = r.text.toLowerCase();

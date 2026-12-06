@@ -2,6 +2,7 @@ import { useStudio, toggleIn } from '../store';
 import { Section, Chip, CopyShare } from '../components/ui';
 import { VIDEO_ENGINES, VIDEO_ENGINE_INDEX, MOVES, CAMERAS, PACES, ENDINGS } from '../data/motion';
 import { buildMotionPrompt } from '../lib/motion';
+import { SuggestBar } from '../components/SuggestBar';
 import type { VideoEngine } from '../types';
 
 export function MotionTab() {
@@ -18,6 +19,7 @@ export function MotionTab() {
         <h2>Turn the still into a video prompt</h2>
         <p className="muted">Video engines already see your image. Describe only what changes: what moves, the camera, the pace and the ending beat.</p>
       </div>
+      <SuggestBar kind="motion" hint="Fills only the empty motion slots (what moves, camera, pace, ending) from your subject." />
       {!prompt && <p className="notice">Tip: build your still first, then animate it here.</p>}
 
       <Section title="Video engine">

@@ -12,6 +12,7 @@ import { uid } from '../lib/state';
 import { addFusionItem, FUSION_MAX } from '../lib/fusion';
 import { paletteSentenceFromHex } from '../lib/colorNames';
 import { pushRecent, type Library } from '../lib/library';
+import { SuggestBar } from '../components/SuggestBar';
 import type { Option, StudioState } from '../types';
 
 type ListKey = 'artists' | 'styles' | 'materials' | 'colours';
@@ -89,6 +90,7 @@ export function ArtistsTab() {
         <h2>Artists</h2>
         <p className="muted">Artist influences are kept separate from art movements. Tiles are original motifs “in the manner of” each artist, not reproductions.</p>
       </div>
+      <SuggestBar kind="artists" />
       <RecentRow ids={recent} index={ARTIST_INDEX} selected={selected} onToggle={toggle} testid="recent-artists" />
       <SearchBox value={q} onChange={setQ} placeholder="Search artists, eras, techniques" testid="artist-search" />
       <Section title={`${selected.length} selected`} sub="Tap to add or remove">
@@ -130,6 +132,7 @@ export function StylesTab({ goFusion }: { goFusion: () => void }) {
         <h2>Styles</h2>
         <p className="muted">{STYLES.length} art movements and world traditions, grouped into regional packs with equal billing. Pick one or more, or weight them precisely in Multi-Style Fusion.</p>
       </div>
+      <SuggestBar kind="styles" />
       {state.fusion.finalized && <p className="notice" data-testid="fusion-active-note">A finalized fusion is active: it replaces these individual styles in the prompt.</p>}
       <RecentRow ids={recent} index={STYLE_INDEX} selected={selected} onToggle={toggle} testid="recent-styles" />
       <SearchBox value={q} onChange={setQ} placeholder="Search movements, regions, techniques" testid="style-search" />
@@ -161,6 +164,7 @@ export function MaterialsTab() {
         <h2>Materials &amp; Techniques</h2>
         <p className="muted">Paint, paper, ink, photography, 3D, craft and heritage materials from around the world. Each tile shows the surface it produces.</p>
       </div>
+      <SuggestBar kind="materials" />
       <RecentRow ids={recent} index={MATERIAL_INDEX} selected={selected} onToggle={toggle} testid="recent-materials" />
       <SearchBox value={q} onChange={setQ} placeholder="Search materials, e.g. gold leaf, silk, film" testid="material-search" />
       <div className="filter-row">
@@ -193,6 +197,7 @@ export function ColoursTab() {
         <h2>Colours</h2>
         <p className="muted">Curated palettes from many cultures, or build your own. Hex values become colour names (and exact hex for Flux) so the prompt stays natural.</p>
       </div>
+      <SuggestBar kind="colours" />
       <RecentRow ids={recent} index={PALETTE_INDEX} selected={selected} onToggle={toggle} testid="recent-colours" />
       <SearchBox value={q} onChange={setQ} placeholder="Search palettes, moods or a hex like #d4a537" testid="colour-search" />
       <RegionFilter value={region} onChange={setRegion} available={regionsOf(PALETTES)} testid="colour-region" />

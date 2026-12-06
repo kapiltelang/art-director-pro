@@ -44,7 +44,7 @@ test.describe('v9.4.1: Open Graph / Twitter card', () => {
     expect(tags.description).toMatch(/free, mobile-first AI art prompt studio/i);
     expect(tags.twDescription).toBe(tags.ogDescription);
     expect(tags.canonical).toBe(`${SITE}/`);
-    expect(await page.locator('.brand p').first().textContent()).toMatch(/v9\.4\.1/);
+    expect(await page.locator('.brand p').first().textContent()).toMatch(/v9\.5/);
 
     const res = await request.get('./og-image.jpg');
     expect(res.status()).toBe(200);

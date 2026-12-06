@@ -11,6 +11,7 @@ import { inspire } from '../lib/inspire';
 import { mapDescribe } from '../lib/describe';
 import { addHistory } from '../lib/library';
 import { buildPrompt } from '../lib/prompt';
+import { AutoPromptButton, SurpriseHint, SuggestAllBar } from '../components/SuggestBar';
 
 const STARTERS = [
   'A lone astronaut walking through a field of giant sunflowers',
@@ -26,6 +27,7 @@ export function SubjectTab() {
   const s = state.subject;
   const [motifRegion, setMotifRegion] = useState('all');
   const [describe, setDescribe] = useState('');
+  const [needSubject, setNeedSubject] = useState(false);
   const set = (k: keyof typeof s, v: string) => update((d) => { d.subject[k] = v; });
 
   const usePreset = (p: Preset) => {
@@ -59,9 +61,22 @@ export function SubjectTab() {
       <div className="btn-row">
         <button type="button" className="btn gold" onClick={onInspire} data-testid="inspire-btn">🎲 {t('inspire')}</button>
       </div>
-      <Section title="Main subject" sub="Who or what is the image about?">
-        <textarea data-testid="subject-main" rows={3} value={s.main} placeholder="e.g. A flamenco dancer mid-spin, skirt flaring" onChange={(e) => set('main', e.target.value)} />
+      <Section title="Main subject" sub="Who or what is the image about? Tap ⚡ Auto prompt to build a whole prompt from it in one tap.">
+        <div className="subject-row">
+          <textarea data-testid="subject-main" rows={3} value={s.main} placeholder="e.g. A flamenco dancer mid-spin, skirt flaring" onChange={(e) => { set('main', e.target.value); if (e.target.value.trim()) setNeedSubject(false); }} />
+          <AutoPromptButton onNeedSubject={() => setNeedSubject(true)} onDone={() => setNeedSubject(false)} />
+        </div>
+        {needSubject && !s.main.trim() && <SurpriseHint onDone={() => setNeedSubject(false)} />}
+        <SuggestAllBar />
       </Section>
+      {!state.subject.main.trim() && !state.subject.details.trim() && (
+        <div className="quickstart" data-testid="quickstart">
+          <span className="muted small">Quick start</span>
+          <div className="chips">
+            {QUICK_PRESETS.slice(0, 5).map((p) => <Chip key={p.id} onClick={() => usePreset(p)} testid={`quickstart-${p.id}`}>{p.emoji} {p.label}</Chip>)}
+          </div>
+        </div>
+      )}
       <Section title="Key details" sub="Wardrobe, expression, action, props">
         <textarea data-testid="subject-details" rows={2} value={s.details} placeholder="e.g. eyes closed, holding a brass lantern" onChange={(e) => set('details', e.target.value)} />
       </Section>

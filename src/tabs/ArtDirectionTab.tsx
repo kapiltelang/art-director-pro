@@ -4,8 +4,9 @@ import { AD_CATEGORIES } from '../data/artDirection';
 import { OnlineResults } from '../components/OnlineResults';
 import { toEntry } from '../lib/onlineSearch';
 import { Card, Gallery, Section, CustomAdder, RemovableChip, SearchBox, matches, SuggestionList, Chip } from '../components/ui';
-import { generateSuggestions } from '../lib/suggest';
+import { SuggestBar } from '../components/SuggestBar';
 import { uid } from '../lib/state';
+import { applySuggestion } from '../lib/suggest';
 import { pushRecent } from '../lib/library';
 import { AD_OPTION_INDEX } from '../data/artDirection';
 
@@ -13,16 +14,17 @@ export function ArtDirectionTab() {
   const { state, update, toast, setLib, lib } = useStudio();
   const [open, setOpen] = useState<string>('all');
   const [q, setQ] = useState('');
-  const pending = state.suggestions.filter((s) => s.status === 'pending' && !s.apply);
+  // Pending = engine ideas awaiting approval: sentence ideas plus whole Art Direction options (apply.kind 'ad' from Suggest).
+  const pending = state.suggestions.filter((s) => s.status === 'pending' && (!s.apply || (s.apply.kind === 'ad' && s.source === 'rules')));
   const approved = state.suggestions.filter((s) => s.status === 'approved' && !s.apply);
   const label = (id: string) => AD_CATEGORIES.find((c) => c.id === id)?.label || id;
 
-  const suggest = () => {
-    const next = generateSuggestions(state);
-    if (!next.length) return toast('No new suggestions right now: add more to your subject or styles.');
-    update((d) => { d.suggestions = [...d.suggestions.filter((s) => s.status !== 'rejected'), ...next]; });
-    toast(`${next.length} suggestions waiting for your approval`);
-  };
+  const approveAll = () => update((d) => {
+    for (const x of d.suggestions.filter((y) => y.status === 'pending' && (!y.apply || (y.apply.kind === 'ad' && y.source === 'rules')))) {
+      if (x.apply) applySuggestion(d, x); else x.status = 'approved';
+    }
+    d.suggestions = d.suggestions.filter((y) => !(y.apply && y.status === 'pending' && y.source === 'rules'));
+  });
 
   const cats = (open === 'all' ? AD_CATEGORIES : AD_CATEGORIES.filter((c) => c.id === open)).map((c) => ({ ...c, options: c.options.filter((o) => matches(o, q)) })).filter((c) => !q.trim() || c.options.length);
 
@@ -38,8 +40,9 @@ export function ArtDirectionTab() {
         id="suggestions"
         title="Smart suggestions"
         sub="Generated on this device by built-in rules from your subject, styles, materials and mood: free, private, no AI service. Pending suggestions never reach the prompt until you approve them."
-        right={<button type="button" className="btn gold" onClick={suggest} data-testid="suggest-btn">✦ Suggest</button>}
+        right={pending.length > 1 ? <button type="button" className="btn ghost" onClick={approveAll} data-testid="approve-all">Approve all ({pending.length})</button> : undefined}
       >
+        <SuggestBar kind="direction" testid="suggest-btn" hint="Adds ideas for lighting, composition, perspective and texture as pending cards. Nothing is used until you approve." />
         <SuggestionList items={pending} label={label} />
         {approved.length > 0 && (
           <div className="chips" data-testid="approved-list">

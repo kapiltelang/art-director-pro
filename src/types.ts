@@ -50,7 +50,7 @@ export interface Suggestion {
   reason: string;
   status: 'pending' | 'approved' | 'rejected';
   /** Where it came from: rule engine, image analysis or Describe paste. */
-  source?: 'rules' | 'image' | 'describe';
+  source?: 'rules' | 'image' | 'describe' | 'auto';
   /** Structured action applied on approval (non Art-Direction suggestions). */
   apply?: SuggestionApply;
 }
@@ -135,5 +135,15 @@ export interface StudioState {
   motion: MotionState;
   social: { hashtags: string[]; customTags: string; igNote: string; xNote: string; disclosure: boolean; credit: boolean };
   seriesId: string;
-  ui: { tab: string };
+  ui: { tab: string; auto?: Record<string, AutoTrack> };
+}
+
+/** Bookkeeping for the one-tap Suggest buttons: which picks the engine made (so manual picks are never replaced) and the re-roll counter. */
+export interface AutoTrack {
+  /** Ids (or `field:value` / `cat:id` keys) the suggestion engine added and may replace on "Try another". */
+  ids: string[];
+  /** Re-roll counter: 0 is the best-fit suggestion, each "Try another" moves one step along the alternatives. */
+  n: number;
+  /** Subject text the suggestion was made for (a new subject restarts at the best fit). */
+  subj?: string;
 }

@@ -20,6 +20,8 @@ function AspectIcon({ w, h }: { w: number; h: number }) {
   );
 }
 
+import { SuggestAllBar, useSuggestActions } from '../components/SuggestBar';
+
 export function FinalTab({ goTo }: { goTo: (tab: string) => void }) {
   const { state, update, prompt, toast, reset, replace, remember, setLib } = useStudio();
   const p = state.prompt;
@@ -27,6 +29,8 @@ export function FinalTab({ goTo }: { goTo: (tab: string) => void }) {
   const [showAll, setShowAll] = useState(false);
   const [variations, setVariations] = useState<ReturnType<typeof makeVariations> | null>(null);
   const [projectName, setProjectName] = useState('');
+  const { autoPrompt } = useSuggestActions();
+  const autoN = state.ui.auto?.autoprompt;
   const ver = MJ_VERSIONS.find((v) => v.id === p.mj.version) || MJ_VERSIONS[0];
   const checks = checkPrompt(state);
   const fluxDropped = p.engine === 'flux' ? positiveRewrites(negativeList(state)).dropped : [];
@@ -69,6 +73,20 @@ export function FinalTab({ goTo }: { goTo: (tab: string) => void }) {
         <h2>Final Prompt</h2>
         <p className="muted">Every tab feeds this one prompt. The output is pure image instructions: no headings, labels or empty fields.</p>
       </div>
+
+      {autoN && prompt && (
+        <div className="auto-bar" data-testid="auto-bar">
+          <div className="auto-bar-text">
+            <span className="eyebrow">⚡ Auto prompt · variation {autoN.n + 1}</span>
+            <p className="muted small">Built from your subject and saved to Library → History. Tap another variation for a different coherent look.</p>
+          </div>
+          <div className="btn-row">
+            <CopyShare text={prompt} label="Prompt" testid="auto" onDone={remember} />
+            <button type="button" className="btn gold small" onClick={() => autoPrompt()} data-testid="auto-again">⚡ Another variation</button>
+          </div>
+        </div>
+      )}
+      <SuggestAllBar testid="final-suggest-all" />
 
       <Section title="Target engine">
         <Segmented<Engine> value={p.engine} options={ENGINES.map((e) => ({ id: e.id, label: e.label }))} onChange={(v) => update((d) => { d.prompt.engine = v; })} testid="engine" />

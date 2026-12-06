@@ -11,6 +11,7 @@ import {
   normalizeWeights, validateFusion, finalizeFusion, rolesByWeight, totalWeight,
 } from '../lib/fusion';
 import { slug } from '../lib/text';
+import { SuggestBar } from '../components/SuggestBar';
 import type { Option, Role } from '../types';
 
 const ROLES: { id: Role; label: string }[] = [
@@ -48,6 +49,7 @@ export function FusionTab() {
         <h2>Multi-Style Fusion</h2>
         <p className="muted">Blend {FUSION_MIN}–{FUSION_MAX} art movements with exact influence. Artists stay in their own tab and are never mixed into this fusion.</p>
       </div>
+      <SuggestBar kind="fusion" hint="Blends 3 coherent styles as Primary 50% · Secondary 30% · Accent 20% and finalizes it. A fusion you built yourself is never replaced." />
 
       <Section
         id="fusion-mix"

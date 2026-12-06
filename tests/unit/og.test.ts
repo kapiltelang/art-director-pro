@@ -87,7 +87,7 @@ describe('open graph / Twitter card preview', () => {
     const sw = readFileSync('public/sw.js', 'utf8');
     expect(sw).toMatch(/const PREVIEW = /);
     expect(sw).toMatch(/if \(PREVIEW\.test\(url\.pathname\)\) return;/);
-    expect(sw).toMatch(/VERSION = '9\.4\.1'/);
+    expect(sw).toMatch(/VERSION = '9\.5\.0'/);
     expect(sw).not.toMatch(/SHELL = \[[^\]]*og-image/);
   });
 });

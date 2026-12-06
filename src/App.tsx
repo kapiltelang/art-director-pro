@@ -79,7 +79,7 @@ function UpdateBanner() {
 }
 
 function Studio() {
-  const { state, update, prompt, toast, toastMsg, t, lib, remember } = useStudio();
+  const { state, update, prompt, toast, toastMsg, toastAction, t, lib, remember, newSession, replace } = useStudio();
   const tab = TABS.some((x) => x.id === state.ui.tab) ? state.ui.tab : 'subject';
   const [expanded, setExpanded] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
@@ -90,6 +90,12 @@ function Studio() {
     window.scrollTo({ top: 0 });
     stripRef.current?.querySelector<HTMLElement>(`[data-tab="${tab}"]`)?.scrollIntoView({ inline: 'center', block: 'nearest' });
   }, [tab]);
+
+  const onNewSession = () => {
+    const had = !!prompt;
+    const before = newSession();
+    toast(had ? 'New session started. Your last prompt is saved in Library → History.' : 'Fresh start. Everything is cleared.', { label: 'Undo', run: () => replace(before) });
+  };
 
   const idx = TABS.findIndex((x) => x.id === tab);
   const engineLabel = ENGINES.find((e) => e.id === state.prompt.engine)?.label || 'Universal';
@@ -102,10 +108,11 @@ function Studio() {
           <span className="mark" aria-hidden>◆</span>
           <div>
             <h1>Art<em>X</em></h1>
-            <p>Art Director Pro · v{APP_VERSION} · free</p>
+            <p>Art Director Pro · v{APP_VERSION}</p>
           </div>
         </div>
         <div className="top-actions">
+          <button type="button" className="btn gold small new-session" onClick={onNewSession} aria-label="New session" title="New session: saves your prompt to History, then starts clean" data-testid="new-session">＋ <span>New</span></button>
           <button type="button" className="btn ghost small icon" onClick={() => setSettingsOpen(true)} aria-label={t('settings')} data-testid="settings-btn">⚙</button>
           <button type="button" className="btn ghost small" onClick={() => goTo('final')} data-testid="go-final">{t('prompt')} →</button>
         </div>
@@ -155,7 +162,10 @@ function Studio() {
       )}
 
       {settingsOpen && <SettingsSheet onClose={() => setSettingsOpen(false)} />}
-      <div className={`toast${toastMsg ? ' show' : ''}`} role="status" aria-live="polite" data-testid="toast">{toastMsg}</div>
+      <div className={`toast${toastMsg ? ' show' : ''}${toastAction ? ' has-action' : ''}`} role="status" aria-live="polite" data-testid="toast">
+        <span data-testid="toast-text">{toastMsg}</span>
+        {toastAction && toastMsg && <button type="button" className="toast-action" data-testid="toast-action" onClick={() => { toastAction.run(); toast('Undone'); }}>{toastAction.label}</button>}
+      </div>
     </div>
   );
 }

@@ -6,7 +6,7 @@ import { AD_CATEGORIES } from '../data/artDirection';
 import { MOODS } from '../data/promptOptions';
 import { rng } from '../thumbs/svg';
 
-const SUBJECTS = [
+export const SUBJECTS = [
   ['A lighthouse keeper reading by lamplight', 'on a storm-battered island'],
   ['A fox curled asleep in fresh snow', 'beneath birch trees at dawn'],
   ['A street musician playing a battered violin', 'in a rain-washed old town square'],
@@ -47,4 +47,11 @@ export function inspire(d: StudioState, seed = String(Date.now())) {
   d.artDirection = { lighting: [pick(cat('lighting')).id], composition: [pick(cat('composition')).id] };
   d.adCustom = {};
   d.prompt.moods = [pick(MOODS)];
+}
+
+/** A random-but-pleasant subject for "Surprise me" (seeded so tests can pin it). */
+export function surpriseSubject(seed = String(Date.now())): { main: string; setting: string } {
+  const r = rng(seed);
+  const [main, setting] = SUBJECTS[Math.floor(r() * SUBJECTS.length)];
+  return { main, setting };
 }
