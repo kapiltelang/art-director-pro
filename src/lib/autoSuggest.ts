@@ -45,6 +45,9 @@ export interface Analysis {
 const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const hit = (text: string, stem: string) => new RegExp(`(^|[^a-z])${esc(stem)}`, 'i').test(text);
 
+/** Ambient themes (time of day, atmosphere) colour a scene but should not outrank what the subject is actually about. */
+const AMBIENT = new Set(['night', 'serene', 'dreamy', 'dark', 'drama', 'tender', 'vintage']);
+
 export function analyse(state: StudioState): Analysis {
   const s = state.subject;
   const motifs = state.customMotifs.map((c) => c.text).join(' ');
@@ -52,7 +55,7 @@ export function analyse(state: StudioState): Analysis {
   const empty = !(s.main + s.details + s.setting).trim();
   const moods = new Set<string>(state.prompt.moods);
   for (const [m, words] of Object.entries(MOOD_WORDS)) if (words.split(' ').some((w) => hit(text, w))) moods.add(m);
-  let themes = THEMES.map((theme) => ({ theme, weight: Math.min(3, theme.kw.filter((k) => hit(text, k)).length) })).filter((t) => t.weight > 0);
+  let themes = THEMES.map((theme) => ({ theme, weight: Math.min(3, theme.kw.filter((k) => hit(text, k)).length) * (AMBIENT.has(theme.id) ? 0.6 : 1) })).filter((t) => t.weight > 0);
   // Moods lean the scores towards themes that share them (and stand in when no scene word matched).
   if (themes.length) themes = themes.map((t) => ({ ...t, weight: t.weight + 0.4 * t.theme.moods.filter((m) => moods.has(m)).length }));
   else if (moods.size) themes = THEMES.map((theme) => ({ theme, weight: 0.5 * theme.moods.filter((m) => moods.has(m)).length })).filter((t) => t.weight > 0).sort((a, b) => b.weight - a.weight || a.theme.id.localeCompare(b.theme.id)).slice(0, 2);
@@ -84,7 +87,7 @@ export function choose<T extends Ranked>(ranked: T[], count: number, v: number):
   if (!ranked.length || count <= 0) return [];
   const top = ranked[0].score;
   const W = Math.min(ranked.length, Math.max(count * 3, 6));
-  let pool = ranked.filter((r) => r.score >= Math.max(top * 0.25, 0.0001)).slice(0, W);
+  let pool = ranked.filter((r) => r.score >= Math.max(top * 0.35, 0.0001)).slice(0, W);
   if (pool.length < Math.min(count * 2, ranked.length)) pool = ranked.slice(0, W);
   const out: T[] = [];
   for (let i = 0; out.length < Math.min(count, pool.length) && i < pool.length * 2; i++) {
