@@ -315,7 +315,7 @@ html.high-contrast .btn.gold, html.high-contrast .segmented button.on { backgrou
 .auto-bar .muted { margin: 2px 0 0; }
 .auto-bar .copy-share .btn { background: var(--gold); color: #1a1408; border-color: var(--gold); font-weight: 700; }
 .topbar .new-session { white-space: nowrap; }
-.toast { border-radius: 18px; white-space: normal; max-width: min(92vw, 520px); }
+.toast { border-radius: 18px; white-space: normal; width: max-content; max-width: min(92vw, 520px); }
 .toast.has-action { pointer-events: auto; display: flex; align-items: center; gap: 12px; text-align: left; }
 .toast-action { flex: none; min-height: 32px; padding: 4px 14px; border-radius: 999px; border: 2px solid #1a1408; background: #1a1408; color: var(--gold2); font-weight: 800; font-size: 14px; cursor: pointer; }
 @media (max-width: 480px) {
@@ -323,4 +323,9 @@ html.high-contrast .btn.gold, html.high-contrast .segmented button.on { backgrou
   .topbar .top-actions { gap: 4px; }
   .topbar .btn { padding-left: 9px; padding-right: 9px; }
   .brand p { font-size: 9px; }
+}
+@media (max-width: 380px) {
+  .brand .mark { display: none; }
+  .brand p { font-size: 8.5px; letter-spacing: 0.05em; }
+  .topbar .btn { padding-left: 8px; padding-right: 8px; }
 }

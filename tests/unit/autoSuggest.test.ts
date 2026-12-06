@@ -373,7 +373,7 @@ describe('runAutoPrompt', () => {
     s.styles = ['style.cubism'];
     for (let i = 0; i < 3; i++) { const r = runAutoPrompt(s); s = r.next; expect(r.prompt).toContain('Cubism'); }
   });
-  it.each(['universal', 'midjourney', 'chatgpt', 'flux', 'sdxl'] as Engine[])('%s: the prompt is clean natural language', (engine) => {
+  it.each(['universal', 'midjourney', 'chatgpt', 'flux', 'grok'] as Engine[])('%s: the prompt is clean natural language', (engine) => {
     const s = withSubject('A wave at dusk');
     s.prompt.engine = engine;
     for (let i = 0; i < 3; i++) {

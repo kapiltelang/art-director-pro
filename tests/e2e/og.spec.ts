@@ -4,7 +4,7 @@ import { fresh } from './util';
 const SITE = 'https://kapiltelang.github.io/art-director-pro';
 const IMG = `${SITE}/og-image.jpg`;
 
-test.describe('v9.4.1: Open Graph / Twitter card', () => {
+test.describe('v9.5: Open Graph / Twitter card', () => {
   test('static meta tags are in the document and og-image.jpg is served correctly', async ({ page, request }) => {
     await fresh(page);
     const tags = await page.evaluate(() => {

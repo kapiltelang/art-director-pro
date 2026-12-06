@@ -1,8 +1,16 @@
-# ArtX · Art Director Pro · v9.4.1
+# ArtX · Art Director Pro · v9.5
 
 ArtX (Art Director Pro) is a free, mobile-first **AI art prompt studio**. It writes prompts; it does not make images or video itself. You pick visual options across 11 tabs that share one state, and the app turns them into one clean prompt for **Universal**, **Midjourney**, **ChatGPT Image**, **Grok Imagine** or **Flux 2**. It also writes video prompts for eight video engines and captions for Instagram and X.
 
 **Live app:** https://kapiltelang.github.io/art-director-pro/
+
+## What changed in v9.5
+- **✨ Suggest on every option tab** (Art Direction, Artists, Styles, Materials, Colours, Fusion, Motion, Captions). A local, offline scoring engine reads your subject (scene and mood words), the picks you already made and curated compatibility data (style ↔ artist, material, palette, lighting, composition; engine fit). No AI service, no network, no keys, and no randomness: the same input always gives the same picks.
+- A toast says what was picked and why, with **Undo**. **↻ Try another** cycles to the next best alternative and only swaps the engine's own picks.
+- **Your picks are never overwritten.** Suggest only fills empty slots. Art Direction ideas stay pending until you approve them (Approve all is available). Fusion is built as 3 styles at 50/30/20 (Primary/Secondary/Accent = 100%) and uses styles only; artists stay separate from movements.
+- **✨ Suggest all** (Subject and Final tabs) fills every tab in one tap. With an empty subject it uses popular defaults and asks you to add a subject.
+- **⚡ Auto prompt** beside the Subject box: one tap runs Suggest all, approves the Art Direction picks, builds the prompt for the current engine and opens the Final tab with Copy ready. Every further tap gives a different coherent variation, and each result is saved to History. With no subject it offers 🎲 Surprise me.
+- **＋ New session** in the header on every tab: saves the current prompt to History, then starts clean on the Subject tab (engine, aspect, Midjourney settings, your library and settings are kept). Undo is in the toast. Custom online cards are cleared with the picks and come back with Undo or from History. Quick-start chips appear while the subject is empty.
 
 ## What changed in v9.4.1
 * **Link preview.** Sharing https://kapiltelang.github.io/art-director-pro/ on X, WhatsApp or Instagram now shows a 1200×630 card: the ArtX wordmark, the subtitle “Art Director Pro · Free AI art prompt studio”, and a collage of the real AI sample thumbnails. The image lives at `og-image.jpg`. Open Graph and Twitter `summary_large_image` tags are in the static HTML with absolute URLs. The service worker does not intercept the image (network-only). X caches cards; if an old preview sticks, share the link with `?v=2` on the end.
@@ -161,7 +169,7 @@ src/
   vision/      labels, precomputed embeddings, scoring, lazy transformers.js runtime
   features.ts  feature flags (FEATURES.imageAnalysis) and the visible tab list
   tabs/        the 11 visible tabs (AnalyseTab is kept, hidden by the flag)
-public/sw.js   offline cache + one-tap update flow (cache adp-v9.4.1; API/image hosts and og-image.jpg are network-only; AI thumbnails in a separate adp-thumbs-v1 cache)
+public/sw.js   offline cache + one-tap update flow (cache adp-v9.5.0; API/image hosts and og-image.jpg are network-only; AI thumbnails in a separate adp-thumbs-v1 cache)
 tests/unit     Vitest   ·   tests/e2e  Playwright (Pixel 7)   ·   tests/fixtures  test images
 ```
 
