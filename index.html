@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>ArtX has moved to artxlabs.github.io</title>
+<meta name="theme-color" content="#F4F5F8" />
+<meta name="robots" content="noindex" />
+<link rel="canonical" href="https://artxlabs.github.io/" />
+<meta http-equiv="refresh" content="3;url=https://artxlabs.github.io/" />
+<style>
+  html,body{height:100%;margin:0}
+  body{display:flex;align-items:center;justify-content:center;background:#F4F5F8;color:#1c1d2b;font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  .card{background:#fff;border-radius:20px;box-shadow:0 8px 30px rgba(79,70,229,.12);padding:28px 24px;max-width:340px;margin:16px;text-align:center}
+  .mark{font-size:28px;font-weight:800;letter-spacing:.5px;color:#4f46e5}
+  p{margin:10px 0 18px;color:#4a4c63}
+  a.btn{display:inline-block;background:#4f46e5;color:#fff;text-decoration:none;font-weight:600;padding:12px 22px;border-radius:999px}
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="mark">ArtX</div>
+  <p>ArtX has moved to <b>artxlabs.github.io</b>.<br />Taking you there now…</p>
+  <a class="btn" id="go" href="https://artxlabs.github.io/">Tap here to open</a>
+</div>
+<script>
+  (function () {
+    var to = 'https://artxlabs.github.io/' + (location.search || '') + (location.hash || '');
+    document.getElementById('go').href = to;
+    location.replace(to);
+  })();
+</script>
+<noscript><p style="position:fixed;bottom:12px;left:0;right:0;text-align:center"><a href="https://artxlabs.github.io/">https://artxlabs.github.io/</a></p></noscript>
+</body>
+</html>

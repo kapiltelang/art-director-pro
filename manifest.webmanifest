@@ -1,0 +1,10 @@
+{
+  "name": "ArtX (moved)",
+  "short_name": "ArtX",
+  "description": "ArtX has moved to https://artxlabs.github.io/",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#F4F5F8",
+  "theme_color": "#F4F5F8"
+}
